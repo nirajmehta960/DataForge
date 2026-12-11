@@ -1,0 +1,7 @@
+# Personal Claude Code instructions and settings: each person keeps their own copy, never committed
+CLAUDE.md
+CLAUDE.local.md
+.claude/settings.local.json
+
+# macOS
+.DS_Store
