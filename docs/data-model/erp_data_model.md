@@ -38,6 +38,18 @@ The model says nothing about where the data comes from. Whether a row is loaded 
 | p | Moving weighted average cost | Each receipt recalculates the average unit cost of an item at a location, and every issue uses the current average. |
 | q | Distribution center (DC) | A warehouse that holds finished stock and ships customer orders. |
 | r | Bill of materials (BOM) | The list of raw materials, with quantities, needed to make one unit of a product. |
+| s | integer | Column type: a whole number, for example `42`. |
+| t | decimal | Column type: a number that can have a fractional part, used for quantities and money, for example `14.20`. |
+| u | date | Column type: a calendar day, written `YYYY-MM-DD`, for example `2016-03-24`. |
+| v | datetime | Column type: a calendar day with a time of day, for example `2016-06-14 09:32`. |
+| w | text, text(n) | Column type: letters and digits. `text(n)` holds exactly n characters, for example `text(2)` for `CA`. |
+| x | Required | `Yes` when every row must have a value in the column; `No` when the column may be empty. |
+| y | Example | A sample value, made up to show what a real value looks like. |
+| z | Surrogate key | A primary key made of a number the database assigns, with no business meaning, for example `po_id = 5501`. Most tables use a surrogate key. |
+| aa | Natural key | A primary key made of a value that already means something in the business, for example the state code `CA`. |
+| ab | Composite primary key | A primary key made of two columns together, for example supplier and item in `proc.supplier_item`. Neither column is unique alone; the pair is. |
+| ac | Business key | A unique key that people use to find a row, for example a purchase order number. The business key sits next to the surrogate key and is never used to link tables. |
+| ad | Non-key attribute | Any column that is not part of a primary, foreign or unique key: the facts the business records, such as a date, a quantity or a price. |
 
 ## 2. Read the ER diagrams
 
@@ -97,7 +109,7 @@ The overview page:
 
 **Purpose:** state the rules every table follows, so the rules are not repeated in each table.
 
-a. **Logical types only.** Columns use the logical types integer, decimal, date, datetime, text, text(n), code and flag. Exact SQL Server types are chosen when the database is built.
+a. **Logical types only.** Columns use the logical types defined in section 1: integer, decimal, date, datetime, text, text(n), code and flag. Exact SQL Server types are chosen when the database is built.
 
 b. **Surrogate primary keys.** Each table has a single integer primary key, except three kinds of table: reference tables keyed by a short code (`ref.state`, `ref.reason_code`), the `ref.service_area` table keyed by state, and link tables keyed by two foreign keys (`proc.supplier_item`, `inv.item_location_policy`, `mfg.bom`).
 
@@ -113,7 +125,9 @@ g. **One shipment per order.** A customer order ships once and complete, from th
 
 h. **Money and quantities.** All amounts are in US dollars. Quantities are decimal, because raw materials can be measured in kilograms.
 
-i. **Nothing derived is stored.** Values that can be calculated from other columns, such as stock on hand or the amount still owed on an invoice, are built in the data warehouse. Section 13, "List the values derived in the warehouse, not stored", lists the values.
+i. **Only what the business uses is stored.** Coordinates for measuring distance are inputs to `dfgen`, not business data, so the database stores only the result in `ref.service_area`.
+
+j. **Nothing derived is stored.** Values that can be calculated from other columns, such as stock on hand or the amount still owed on an invoice, are built in the data warehouse. Section 13, "List the values derived in the warehouse, not stored", lists the values.
 
 ## 4. Map the business functions to tables
 
@@ -137,85 +151,93 @@ The model holds 32 tables and 50 foreign key relationships.
 
 ### 5.1 Define the `ref.state` table
 
+**Purpose:** Lists the US states, so every address and every site names the state in the same way.
+
 **Grain:** One row per US state.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `state_code` | text(2) | PK | Yes | Two-letter state code, for example CA |
-| b | `state_name` | text |  | Yes | State name |
-| c | `country_code` | text(2) |  | Yes | Country code; US for every row in the first release |
-| d | `census_region` | code |  | Yes | NORTHEAST, MIDWEST, SOUTH or WEST |
-| e | `center_latitude` | decimal |  | Yes | Latitude of the state center point |
-| f | `center_longitude` | decimal |  | Yes | Longitude of the state center point |
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `state_code` | text(2) | PK | Yes | Primary key. Two-letter postal code of the state. Customers and sites store the state code to say which state they are in. | CA |
+| b | `state_name` | text |  | Yes | Full name of the state, shown on dashboards instead of the code. | California |
+| c | `region` | code |  | Yes | US Census region the state belongs to: NORTHEAST, MIDWEST, SOUTH or WEST. Reports use the region to compare groups of states. | WEST |
 
 ### 5.2 Define the `ref.location` table
 
-**Grain:** One row per company site: the plant and each distribution center.
+**Purpose:** Lists the company's own sites: the plant that makes products and the distribution centers that store and ship them.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `location_id` | integer | PK | Yes | Identifier |
-| b | `location_code` | text | UK | Yes | Short code, for example PLANT or DC_WEST |
-| c | `location_name` | text |  | Yes | Site name |
-| d | `location_type` | code |  | Yes | PLANT or DC |
-| e | `city` | text |  | Yes | City of the site |
-| f | `state_code` | text(2) | FK | Yes | State of the site; references `ref.state` |
-| g | `latitude` | decimal |  | Yes | Latitude of the site |
-| h | `longitude` | decimal |  | Yes | Longitude of the site |
+**Grain:** One row per company site.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `location_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each site, with no business meaning. The value never changes and is never reused. | 2 |
+| b | `location_code` | text | UK | Yes | Unique key (business key). Short readable code of the site, unique across sites. People and reports use the code instead of the number. | DC_WEST |
+| c | `location_name` | text |  | Yes | Full display name of the site. | West Distribution Center |
+| d | `location_type` | code |  | Yes | Kind of site: PLANT (makes products and holds raw materials) or DC (distribution center: stores finished products and ships customer orders). | DC |
+| e | `state_code` | text(2) | FK | Yes | Foreign key to `ref.state`. State the site is in. | CA |
 
 ### 5.3 Define the `ref.product_department` table
 
-**Grain:** One row per product department, the level above category (for example Golf).
+**Purpose:** Lists the top level of the product hierarchy, which groups item categories for sales reporting. A product department is not a company department.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `product_department_id` | integer | PK | Yes | Identifier |
-| b | `product_department_name` | text | UK | Yes | Product department name |
+**Grain:** One row per product department.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `product_department_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each product department, with no business meaning. The value never changes and is never reused. | 4 |
+| b | `product_department_name` | text | UK | Yes | Unique key (business key). Name of the product department, unique across product departments. | Golf |
 
 ### 5.4 Define the `ref.item_category` table
 
+**Purpose:** Lists the item categories, the level between product department and item.
+
 **Grain:** One row per item category.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `category_id` | integer | PK | Yes | Identifier |
-| b | `category_name` | text | UK | Yes | Category name, for example Cleats |
-| c | `product_department_id` | integer | FK | Yes | Product department the category belongs to; references `ref.product_department` |
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `category_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each category, with no business meaning. The value never changes and is never reused. | 17 |
+| b | `category_name` | text | UK | Yes | Unique key (business key). Name of the category, unique across categories. | Golf Gloves |
+| c | `product_department_id` | integer | FK | Yes | Foreign key to `ref.product_department`. Product department the category belongs to. | 4 (Golf) |
 
 ### 5.5 Define the `ref.item` table
 
-**Grain:** One row per item: products sold and raw materials.
+**Purpose:** Lists everything the company buys, makes, stocks or sells: finished products, products bought for resale and raw materials.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `item_id` | integer | PK | Yes | Identifier |
-| b | `item_code` | text | UK | Yes | Business code of the item |
-| c | `item_name` | text |  | Yes | Item name |
-| d | `category_id` | integer | FK | Yes | Item category; references `ref.item_category` |
-| e | `item_type` | code |  | Yes | FINISHED_GOOD (made), MERCHANDISE (bought for resale) or RAW_MATERIAL |
-| f | `make_buy_flag` | code |  | Yes | MAKE or BUY; a product is always made or always bought |
-| g | `unit_of_measure` | code |  | Yes | EA (each) or KG |
-| h | `list_price` | decimal |  | No | Selling price; empty for raw materials |
-| i | `is_active` | flag |  | Yes | Item can be ordered and sold |
+**Grain:** One row per item.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `item_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each item, with no business meaning. The value never changes and is never reused. | 365 |
+| b | `item_code` | text | UK | Yes | Unique key (business key). Readable item code (stock keeping unit), unique across items. Used on documents and in searches. | GLV-1042 |
+| c | `item_name` | text |  | Yes | Full name of the item. | Leather Golf Glove |
+| d | `category_id` | integer | FK | Yes | Foreign key to `ref.item_category`. Category the item belongs to. | 17 (Golf Gloves) |
+| e | `item_type` | code |  | Yes | What the item is: FINISHED_GOOD (made in the plant), MERCHANDISE (bought ready-made and resold unchanged) or RAW_MATERIAL (used only to make finished goods, never sold). | MERCHANDISE |
+| f | `make_buy_flag` | code |  | Yes | How the company gets the item: MAKE (produced in the plant) or BUY (purchased from a supplier). A product is always made or always bought, never both. | BUY |
+| g | `unit_of_measure` | code |  | Yes | Unit in which quantities of the item are counted: EA (each, one piece) or KG (kilogram). Every quantity of the item in every table uses the item's unit of measure. | EA |
+| h | `list_price` | decimal |  | No | Standard selling price per unit, in US dollars. Empty for raw materials, which are never sold. | 24.99 |
+| i | `is_active` | flag |  | Yes | Yes when the item can still be ordered and sold; No when the item is discontinued. Old rows stay for history. | Yes |
 
 ### 5.6 Define the `ref.department` table
 
+**Purpose:** Lists the company departments that own budgets and spend money.
+
 **Grain:** One row per company department (six rows).
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `department_id` | integer | PK | Yes | Identifier |
-| b | `department_name` | text | UK | Yes | Procurement, Warehouse and Inventory, Manufacturing, Supply Chain and Logistics, Sales or Finance |
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `department_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each department, with no business meaning. The value never changes and is never reused. | 1 |
+| b | `department_name` | text | UK | Yes | Unique key (business key). Name of the department: Procurement, Warehouse and Inventory, Manufacturing, Supply Chain and Logistics, Sales or Finance. | Procurement |
 
 ### 5.7 Define the `ref.reason_code` table
 
-**Grain:** One row per reason for a production delay or a receipt rejection.
+**Purpose:** Lists the allowed reasons for a late production start or for goods rejected at receipt, so reasons can be counted instead of read as free text.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `reason_code` | code | PK | Yes | For example MATERIAL_SHORTAGE, EQUIPMENT_ISSUE, DAMAGED, WRONG_SPEC |
-| b | `description` | text |  | Yes | Plain description |
-| c | `reason_category` | code |  | Yes | PRODUCTION_DELAY or RECEIPT_REJECTION |
+**Grain:** One row per reason.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `reason_code` | code | PK | Yes | Primary key. Short code of the reason. Other tables store the code. | MATERIAL_SHORTAGE |
+| b | `description` | text |  | Yes | Plain explanation of the reason, shown on dashboards. | Raw material did not arrive in time |
+| c | `reason_category` | code |  | Yes | Where the reason may be used: PRODUCTION_DELAY (on production orders) or RECEIPT_REJECTION (on goods receipt lines). | PRODUCTION_DELAY |
 
 ## 6. Define the procurement tables
 
@@ -223,85 +245,97 @@ The model holds 32 tables and 50 foreign key relationships.
 
 ### 6.1 Define the `proc.supplier` table
 
+**Purpose:** Lists the companies the business buys from.
+
 **Grain:** One row per supplier.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `supplier_id` | integer | PK | Yes | Identifier |
-| b | `supplier_code` | text | UK | Yes | Business code of the supplier |
-| c | `supplier_name` | text |  | Yes | Company name |
-| d | `classification` | code |  | Yes | MANUFACTURER, DISTRIBUTOR or BOTH |
-| e | `country_code` | text(2) |  | Yes | Supplier country |
-| f | `payment_terms_days` | integer |  | Yes | Days from invoice date to due date |
-| g | `status` | code |  | Yes | ACTIVE or INACTIVE |
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `supplier_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each supplier, with no business meaning. The value never changes and is never reused. | 12 |
+| b | `supplier_code` | text | UK | Yes | Unique key (business key). Readable supplier code, unique across suppliers. | SUP-0012 |
+| c | `supplier_name` | text |  | Yes | Company name of the supplier. | Pacific Sports Supply Co. |
+| d | `classification` | code |  | Yes | Kind of supplier: MANUFACTURER (makes what the company buys), DISTRIBUTOR (resells products made by others) or BOTH. | DISTRIBUTOR |
+| e | `country_code` | text(2) |  | Yes | Two-letter code of the supplier's country. Overseas suppliers usually have longer lead times. | US |
+| f | `payment_terms_days` | integer |  | Yes | Number of days the company has to pay an invoice from the supplier, counted from the invoice date. Sets the invoice due date. | 30 |
+| g | `status` | code |  | Yes | ACTIVE when the company may place new orders with the supplier; INACTIVE otherwise. | ACTIVE |
 
 ### 6.2 Define the `proc.supplier_item` table
 
-**Grain:** One row per supplier and item the supplier is approved to sell.
+**Purpose:** Lists which supplier is approved to sell which item, at what price and with what delivery time. Purchase orders take the price and the lead time from here.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `supplier_id` | integer | PK, FK | Yes | Supplier; references `proc.supplier` |
-| b | `item_id` | integer | PK, FK | Yes | Item; references `ref.item` |
-| c | `unit_price` | decimal |  | Yes | Current agreed price |
-| d | `lead_time_days` | integer |  | Yes | Typical days from order to delivery |
-| e | `is_preferred` | flag |  | Yes | Preferred supplier for the item |
+**Grain:** One row per supplier and item.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `supplier_id` | integer | PK, FK | Yes | Part of the composite primary key; foreign key to `proc.supplier`. Supplier approved to sell the item. | 12 |
+| b | `item_id` | integer | PK, FK | Yes | Part of the composite primary key; foreign key to `ref.item`. Item the supplier may sell. | 365 |
+| c | `unit_price` | decimal |  | Yes | Price per unit in US dollars currently agreed with the supplier. | 14.20 |
+| d | `lead_time_days` | integer |  | Yes | Usual number of days from placing an order to receiving the goods. Sets the expected delivery date of a purchase order. | 21 |
+| e | `is_preferred` | flag |  | Yes | Yes for the supplier the company orders the item from first. Each item has one preferred supplier. | Yes |
 
 ### 6.3 Define the `proc.purchase_order` table
 
-**Grain:** One row per purchase order (header).
+**Purpose:** Records each order the company places with a supplier. The header holds what applies to the whole order; the lines are in `proc.purchase_order_line`.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `po_id` | integer | PK | Yes | Identifier |
-| b | `po_number` | text | UK | Yes | Business number of the order |
-| c | `supplier_id` | integer | FK | Yes | Supplier; references `proc.supplier` |
-| d | `location_id` | integer | FK | Yes | Delivery location; references `ref.location` |
-| e | `po_date` | date |  | Yes | Order date |
-| f | `expected_delivery_date` | date |  | Yes | Promised delivery date |
-| g | `status` | code |  | Yes | OPEN, PARTIALLY_RECEIVED, CLOSED or CANCELED |
-| h | `is_expedited` | flag |  | Yes | Raised in a hurry to cover a shortage |
-| i | `expedite_cost` | decimal |  | Yes | Premium paid for expediting; zero otherwise |
+**Grain:** One row per purchase order.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `po_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each purchase order, with no business meaning. The value never changes and is never reused. | 5501 |
+| b | `po_number` | text | UK | Yes | Unique key (business key). Purchase order number printed on the document and quoted by the supplier, unique across purchase orders. | PO-2016-005501 |
+| c | `supplier_id` | integer | FK | Yes | Foreign key to `proc.supplier`. Supplier the order is placed with. | 12 |
+| d | `location_id` | integer | FK | Yes | Foreign key to `ref.location`. Site the goods must be delivered to: the plant or a distribution center. | 2 (DC_WEST) |
+| e | `po_date` | date |  | Yes | Date the order was placed. | 2016-03-01 |
+| f | `expected_delivery_date` | date |  | Yes | Date the supplier promised to deliver: the order date plus the supplier's lead time. Late deliveries are measured against the expected delivery date. | 2016-03-22 |
+| g | `status` | code |  | Yes | Where the order stands: OPEN (nothing received yet), PARTIALLY_RECEIVED (some goods arrived), CLOSED (everything received or the remainder canceled) or CANCELED (canceled before any delivery). | PARTIALLY_RECEIVED |
+| h | `is_expedited` | flag |  | Yes | Yes when the order was rushed because stock ran too low to wait for a normal order. | No |
+| i | `expedite_cost` | decimal |  | Yes | Extra amount in US dollars paid to the supplier for rushing the order. Zero when the order is not expedited. | 0.00 |
 
 ### 6.4 Define the `proc.purchase_order_line` table
 
-**Grain:** One row per item ordered on a purchase order.
+**Purpose:** Records each item ordered on a purchase order, with quantity and agreed price.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `po_line_id` | integer | PK | Yes | Identifier |
-| b | `po_id` | integer | FK | Yes | Purchase order; references `proc.purchase_order` |
-| c | `line_number` | integer |  | Yes | Line number within the order |
-| d | `item_id` | integer | FK | Yes | Item ordered; references `ref.item` |
-| e | `ordered_quantity` | decimal |  | Yes | Quantity ordered |
-| f | `unit_price` | decimal |  | Yes | Agreed unit price |
-| g | `canceled_quantity` | decimal |  | Yes | Quantity canceled after a partial delivery; zero otherwise |
+**Grain:** One row per item on a purchase order.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `po_line_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each purchase order line, with no business meaning. The value never changes and is never reused. | 80233 |
+| b | `po_id` | integer | FK | Yes | Foreign key to `proc.purchase_order`. Purchase order the line belongs to. | 5501 |
+| c | `line_number` | integer |  | Yes | Position of the line on the order, starting at 1. | 1 |
+| d | `item_id` | integer | FK | Yes | Foreign key to `ref.item`. Item ordered. | 365 |
+| e | `ordered_quantity` | decimal |  | Yes | Quantity ordered, in the item's unit of measure. | 1000 |
+| f | `unit_price` | decimal |  | Yes | Price per unit in US dollars agreed for the line. The supplier invoice is checked against the agreed unit price. | 14.20 |
+| g | `canceled_quantity` | decimal |  | Yes | Quantity the company no longer wants after a partial delivery. Zero when nothing is canceled. The line is complete when received plus canceled equals ordered. | 0 |
 
 ### 6.5 Define the `proc.goods_receipt` table
 
-**Grain:** One row per delivery received (header).
+**Purpose:** Records each delivery that arrives from a supplier. The header holds the delivery date and place; the items are in `proc.goods_receipt_line`.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `receipt_id` | integer | PK | Yes | Identifier |
-| b | `receipt_number` | text | UK | Yes | Business number of the receipt |
-| c | `po_id` | integer | FK | Yes | Purchase order received against; references `proc.purchase_order` |
-| d | `location_id` | integer | FK | Yes | Receiving location; references `ref.location` |
-| e | `receipt_date` | date |  | Yes | Date received |
+**Grain:** One row per delivery.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `receipt_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each delivery, with no business meaning. The value never changes and is never reused. | 7720 |
+| b | `receipt_number` | text | UK | Yes | Unique key (business key). Receipt number written on the delivery paperwork, unique across deliveries. | GR-2016-007720 |
+| c | `po_id` | integer | FK | Yes | Foreign key to `proc.purchase_order`. Purchase order the delivery is for. A purchase order can arrive in several deliveries. | 5501 |
+| d | `location_id` | integer | FK | Yes | Foreign key to `ref.location`. Site where the goods arrived. | 2 (DC_WEST) |
+| e | `receipt_date` | date |  | Yes | Date the goods arrived. Compared with the expected delivery date to measure supplier on-time delivery. | 2016-03-24 |
 
 ### 6.6 Define the `proc.goods_receipt_line` table
 
-**Grain:** One row per purchase order line received in a delivery.
+**Purpose:** Records how much of each ordered item arrived in a delivery, and how much was accepted or rejected after inspection.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `receipt_line_id` | integer | PK | Yes | Identifier |
-| b | `receipt_id` | integer | FK | Yes | Goods receipt; references `proc.goods_receipt` |
-| c | `po_line_id` | integer | FK | Yes | Purchase order line received against; references `proc.purchase_order_line` |
-| d | `received_quantity` | decimal |  | Yes | Quantity delivered |
-| e | `accepted_quantity` | decimal |  | Yes | Quantity accepted into stock |
-| f | `rejected_quantity` | decimal |  | Yes | Quantity rejected; received equals accepted plus rejected |
-| g | `rejection_reason_code` | code | FK | No | Reason for rejection; empty when nothing is rejected; references `ref.reason_code` |
+**Grain:** One row per purchase order line in a delivery.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `receipt_line_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each receipt line, with no business meaning. The value never changes and is never reused. | 9901 |
+| b | `receipt_id` | integer | FK | Yes | Foreign key to `proc.goods_receipt`. Delivery the line belongs to. | 7720 |
+| c | `po_line_id` | integer | FK | Yes | Foreign key to `proc.purchase_order_line`. Purchase order line the goods were ordered on. | 80233 |
+| d | `received_quantity` | decimal |  | Yes | Quantity that physically arrived. | 900 |
+| e | `accepted_quantity` | decimal |  | Yes | Quantity that passed inspection and went into stock. | 880 |
+| f | `rejected_quantity` | decimal |  | Yes | Quantity refused at inspection and sent back. Received quantity always equals accepted plus rejected. | 20 |
+| g | `rejection_reason_code` | code | FK | No | Foreign key to `ref.reason_code`. Why goods were rejected. Empty when nothing is rejected. | DAMAGED |
 
 ## 7. Define the warehouse and inventory tables
 
@@ -309,52 +343,58 @@ The model holds 32 tables and 50 foreign key relationships.
 
 ### 7.1 Define the `inv.item_location_policy` table
 
-**Grain:** One row per item and location that stocks the item.
+**Purpose:** Sets, for each item at each site, the stock level that triggers replenishment and how much to replenish. Purchase orders and production orders start from the reorder settings.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `item_id` | integer | PK, FK | Yes | Item; references `ref.item` |
-| b | `location_id` | integer | PK, FK | Yes | Location; references `ref.location` |
-| c | `reorder_point` | decimal |  | Yes | Stock level that triggers a purchase order or a production order |
-| d | `reorder_quantity` | decimal |  | Yes | Quantity ordered or produced each time |
+**Grain:** One row per item and site that stocks the item.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `item_id` | integer | PK, FK | Yes | Part of the composite primary key; foreign key to `ref.item`. Item the settings apply to. | 365 |
+| b | `location_id` | integer | PK, FK | Yes | Part of the composite primary key; foreign key to `ref.location`. Site the settings apply to. | 2 (DC_WEST) |
+| c | `reorder_point` | decimal |  | Yes | Stock level that triggers replenishment. When stock on hand falls below the reorder point, a purchase order (bought items) or a production order (made items) is raised. | 250 |
+| d | `reorder_quantity` | decimal |  | Yes | Quantity ordered or produced each time replenishment is triggered. | 1000 |
 
 ### 7.2 Define the `inv.stock_transfer` table
 
-**Grain:** One row per movement of one item from the plant to a distribution center.
+**Purpose:** Records finished products moved from the plant to a distribution center.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `transfer_id` | integer | PK | Yes | Identifier |
-| b | `transfer_number` | text | UK | Yes | Business number of the transfer |
-| c | `item_id` | integer | FK | Yes | Item moved; references `ref.item` |
-| d | `from_location_id` | integer | FK | Yes | Sending location (the plant); references `ref.location` |
-| e | `to_location_id` | integer | FK | Yes | Receiving distribution center; references `ref.location` |
-| f | `ship_date` | date |  | Yes | Date sent |
-| g | `receipt_date` | date |  | No | Date received; empty while in transit |
-| h | `quantity` | decimal |  | Yes | Quantity moved |
-| i | `is_expedited` | flag |  | Yes | Sent in a hurry to cover a shortage |
-| j | `expedite_cost` | decimal |  | Yes | Premium paid; zero otherwise |
+**Grain:** One row per item moved in one transfer.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `transfer_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each transfer, with no business meaning. The value never changes and is never reused. | 3150 |
+| b | `transfer_number` | text | UK | Yes | Unique key (business key). Transfer number written on the shipping paperwork, unique across transfers. | TR-2016-003150 |
+| c | `item_id` | integer | FK | Yes | Foreign key to `ref.item`. Product moved. | 120 |
+| d | `from_location_id` | integer | FK | Yes | Foreign key to `ref.location`. Site the goods leave: the plant. | 1 (PLANT) |
+| e | `to_location_id` | integer | FK | Yes | Foreign key to `ref.location`. Distribution center the goods go to. | 3 (DC_CENTRAL) |
+| f | `ship_date` | date |  | Yes | Date the goods left the plant. | 2016-05-02 |
+| g | `receipt_date` | date |  | No | Date the goods arrived at the distribution center. Empty while the goods are still on the way. | 2016-05-05 |
+| h | `quantity` | decimal |  | Yes | Quantity moved, in the item's unit of measure. | 400 |
+| i | `is_expedited` | flag |  | Yes | Yes when the transfer was rushed because the distribution center was running out. | No |
+| j | `expedite_cost` | decimal |  | Yes | Extra amount in US dollars paid for rushing the transfer. Zero when the transfer is not expedited. | 0.00 |
 
 ### 7.3 Define the `inv.inventory_transaction` table
 
-**Grain:** One row per stock movement of one item at one location.
+**Purpose:** Records every change in stock: every unit that enters or leaves a site, and what the stock was worth. Stock on hand on any day is the sum of the quantities up to that day.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `transaction_id` | integer | PK | Yes | Identifier |
-| b | `item_id` | integer | FK | Yes | Item moved; references `ref.item` |
-| c | `location_id` | integer | FK | Yes | Location where stock changes; references `ref.location` |
-| d | `transaction_date` | date |  | Yes | Movement date |
-| e | `transaction_type` | code |  | Yes | OPENING_BALANCE, PURCHASE_RECEIPT, PRODUCTION_ISSUE, PRODUCTION_RECEIPT, TRANSFER_OUT, TRANSFER_IN or SALES_SHIPMENT |
-| f | `quantity` | decimal |  | Yes | Positive for stock in, negative for stock out |
-| g | `unit_cost` | decimal |  | Yes | Moving weighted average cost used for the movement |
-| h | `value` | decimal |  | Yes | Quantity times unit cost |
-| i | `average_cost_after` | decimal |  | Yes | Average unit cost after the movement |
-| j | `receipt_line_id` | integer | FK | No | Filled for PURCHASE_RECEIPT; references `proc.goods_receipt_line` |
-| k | `production_issue_id` | integer | FK | No | Filled for PRODUCTION_ISSUE; references `mfg.production_issue` |
-| l | `production_order_id` | integer | FK | No | Filled for PRODUCTION_RECEIPT; references `mfg.production_order` |
-| m | `transfer_id` | integer | FK | No | Filled for TRANSFER_OUT and TRANSFER_IN; references `inv.stock_transfer` |
-| n | `order_line_id` | integer | FK | No | Filled for SALES_SHIPMENT; references `sales.sales_order_line` |
+**Grain:** One row per item, site and stock movement.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `transaction_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each stock movement, with no business meaning. The value never changes and is never reused. | 1200457 |
+| b | `item_id` | integer | FK | Yes | Foreign key to `ref.item`. Item whose stock changed. | 365 |
+| c | `location_id` | integer | FK | Yes | Foreign key to `ref.location`. Site where the stock changed. | 2 (DC_WEST) |
+| d | `transaction_date` | date |  | Yes | Date the stock changed. | 2016-03-24 |
+| e | `transaction_type` | code |  | Yes | What caused the change: OPENING_BALANCE (starting stock), PURCHASE_RECEIPT (goods accepted from a supplier), PRODUCTION_ISSUE (raw material used by the plant), PRODUCTION_RECEIPT (finished goods made by the plant), TRANSFER_OUT and TRANSFER_IN (goods moved between sites) or SALES_SHIPMENT (goods shipped to a customer). | PURCHASE_RECEIPT |
+| f | `quantity` | decimal |  | Yes | Change in stock: positive when stock goes up, negative when stock goes down. | 880 |
+| g | `unit_cost` | decimal |  | Yes | Cost per unit in US dollars used to value the movement. Receipts use the purchase price; every movement out uses the current average cost of the item at the site. | 14.20 |
+| h | `value` | decimal |  | Yes | Value of the movement in US dollars: quantity times unit cost. Negative for movements out. | 12496.00 |
+| i | `average_cost_after` | decimal |  | Yes | Average cost per unit of the item at the site after the movement (moving weighted average cost). The next movement out uses the new average cost. | 14.05 |
+| j | `receipt_line_id` | integer | FK | No | Foreign key to `proc.goods_receipt_line`. Receipt line that caused the movement. Filled only for PURCHASE_RECEIPT. | 9901 |
+| k | `production_issue_id` | integer | FK | No | Foreign key to `mfg.production_issue`. Material issue that caused the movement. Filled only for PRODUCTION_ISSUE. | (empty) |
+| l | `production_order_id` | integer | FK | No | Foreign key to `mfg.production_order`. Production order whose output caused the movement. Filled only for PRODUCTION_RECEIPT. | (empty) |
+| m | `transfer_id` | integer | FK | No | Foreign key to `inv.stock_transfer`. Transfer that caused the movement. Filled only for TRANSFER_OUT and TRANSFER_IN. | (empty) |
+| n | `order_line_id` | integer | FK | No | Foreign key to `sales.sales_order_line`. Customer order line that was shipped. Filled only for SALES_SHIPMENT. | (empty) |
 
 ## 8. Define the manufacturing tables
 
@@ -362,46 +402,52 @@ The model holds 32 tables and 50 foreign key relationships.
 
 ### 8.1 Define the `mfg.bom` table
 
-**Grain:** One row per made product and raw material the product needs (one-level bill of materials).
+**Purpose:** Lists the raw materials, and how much of each, needed to make one unit of each made product (the bill of materials).
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `finished_item_id` | integer | PK, FK | Yes | Made product; references `ref.item` |
-| b | `component_item_id` | integer | PK, FK | Yes | Raw material; references `ref.item` |
-| c | `quantity_per_unit` | decimal |  | Yes | Raw material needed per finished unit |
+**Grain:** One row per made product and raw material.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `finished_item_id` | integer | PK, FK | Yes | Part of the composite primary key; foreign key to `ref.item`. Product the plant makes. | 120 (Adjustable Dumbbell) |
+| b | `component_item_id` | integer | PK, FK | Yes | Part of the composite primary key; foreign key to `ref.item`. Raw material used to make the product. | 901 (Steel Plate) |
+| c | `quantity_per_unit` | decimal |  | Yes | Amount of the raw material needed for one unit of the product, in the raw material's unit of measure. | 2.5 |
 
 ### 8.2 Define the `mfg.production_order` table
 
-**Grain:** One row per production run of one made product.
+**Purpose:** Records each production run in the plant: what was planned, what came out, and the cause of any delay.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `production_order_id` | integer | PK | Yes | Identifier |
-| b | `production_order_number` | text | UK | Yes | Business number of the order |
-| c | `item_id` | integer | FK | Yes | Product made; references `ref.item` |
-| d | `location_id` | integer | FK | Yes | The plant; references `ref.location` |
-| e | `planned_quantity` | decimal |  | Yes | Quantity planned |
-| f | `planned_start_date` | date |  | Yes | Planned start |
-| g | `actual_start_date` | date |  | No | Actual start; empty until started |
-| h | `completion_date` | date |  | No | Date output was received into stock; empty until completed |
-| i | `good_quantity` | decimal |  | Yes | Units passing quality; zero until completed |
-| j | `scrap_quantity` | decimal |  | Yes | Units scrapped; zero until completed |
-| k | `status` | code |  | Yes | PLANNED, IN_PROGRESS or COMPLETED |
-| l | `delay_days` | integer |  | Yes | Days between planned and actual start; zero when on time |
-| m | `delay_reason_code` | code | FK | No | Reason for the delay; empty when on time; references `ref.reason_code` |
-| n | `delayed_by_po_line_id` | integer | FK | No | Late purchase order line; filled when the reason is MATERIAL_SHORTAGE; references `proc.purchase_order_line` |
+**Grain:** One row per production run of one product.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `production_order_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each production order, with no business meaning. The value never changes and is never reused. | 640 |
+| b | `production_order_number` | text | UK | Yes | Unique key (business key). Production order number used on the shop floor, unique across production orders. | MO-2016-000640 |
+| c | `item_id` | integer | FK | Yes | Foreign key to `ref.item`. Product being made. | 120 |
+| d | `location_id` | integer | FK | Yes | Foreign key to `ref.location`. Site where production happens: the plant. | 1 (PLANT) |
+| e | `planned_quantity` | decimal |  | Yes | Number of units the run should produce. | 500 |
+| f | `planned_start_date` | date |  | Yes | Date the run was scheduled to start. | 2016-04-10 |
+| g | `actual_start_date` | date |  | No | Date the run really started. Empty until the run starts. | 2016-04-12 |
+| h | `completion_date` | date |  | No | Date the finished units went into stock. Empty until the run is finished. | 2016-04-15 |
+| i | `good_quantity` | decimal |  | Yes | Units that passed quality checks and went into stock. Zero until the run is finished. | 480 |
+| j | `scrap_quantity` | decimal |  | Yes | Units thrown away because of defects. Zero until the run is finished. | 20 |
+| k | `status` | code |  | Yes | Where the run stands: PLANNED (not started), IN_PROGRESS (started, not finished) or COMPLETED (output in stock). | COMPLETED |
+| l | `delay_days` | integer |  | Yes | Days between the planned start and the actual start. Zero when the run started on time. | 2 |
+| m | `delay_reason_code` | code | FK | No | Foreign key to `ref.reason_code`. Why the start was late. Empty when the run started on time. | MATERIAL_SHORTAGE |
+| n | `delayed_by_po_line_id` | integer | FK | No | Foreign key to `proc.purchase_order_line`. Purchase order line whose late delivery caused the delay. Filled only when the reason is MATERIAL_SHORTAGE. Links a production delay back to the supplier. | 80240 |
 
 ### 8.3 Define the `mfg.production_issue` table
 
-**Grain:** One row per raw material issued to a production order.
+**Purpose:** Records each raw material taken from plant stock and used by a production run.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `production_issue_id` | integer | PK | Yes | Identifier |
-| b | `production_order_id` | integer | FK | Yes | Production order; references `mfg.production_order` |
-| c | `component_item_id` | integer | FK | Yes | Raw material issued; references `ref.item` |
-| d | `issue_date` | date |  | Yes | Date issued |
-| e | `issued_quantity` | decimal |  | Yes | Quantity issued and consumed |
+**Grain:** One row per raw material issued to a production run.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `production_issue_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each material issue, with no business meaning. The value never changes and is never reused. | 2210 |
+| b | `production_order_id` | integer | FK | Yes | Foreign key to `mfg.production_order`. Production run that used the material. | 640 |
+| c | `component_item_id` | integer | FK | Yes | Foreign key to `ref.item`. Raw material used. | 901 |
+| d | `issue_date` | date |  | Yes | Date the material was taken from stock. | 2016-04-12 |
+| e | `issued_quantity` | decimal |  | Yes | Amount of raw material used, in the raw material's unit of measure. Normally the planned quantity times the bill of materials quantity per unit. | 1250 |
 
 ## 9. Define the sales tables
 
@@ -409,43 +455,49 @@ The model holds 32 tables and 50 foreign key relationships.
 
 ### 9.1 Define the `sales.customer` table
 
+**Purpose:** Lists the customers who buy from the company, with the address orders are delivered to.
+
 **Grain:** One row per customer.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `customer_id` | integer | PK | Yes | Identifier |
-| b | `customer_code` | text | UK | Yes | Business code of the customer |
-| c | `segment` | code |  | Yes | CONSUMER, CORPORATE or HOME_OFFICE; decides the payment rule |
-| d | `city` | text |  | Yes | City of the customer address, which is also the ship-to address |
-| e | `state_code` | text(2) | FK | Yes | State of the customer address; references `ref.state` |
-| f | `postal_code` | text(5) |  | Yes | Five-digit ZIP code, kept as text so leading zeros survive |
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `customer_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each customer, with no business meaning. The value never changes and is never reused. | 10452 |
+| b | `customer_code` | text | UK | Yes | Unique key (business key). Readable customer code, unique across customers. | CUS-010452 |
+| c | `segment` | code |  | Yes | Kind of customer: CONSUMER (an individual), CORPORATE (a company) or HOME_OFFICE (a small business). Consumers pay at order; the other two pay within 30 days. | CORPORATE |
+| d | `city` | text |  | Yes | City of the customer's address. Every order ships to the customer's address. | Sacramento |
+| e | `state_code` | text(2) | FK | Yes | Foreign key to `ref.state`. State of the customer's address. Decides which distribution center ships the customer's orders. | CA |
+| f | `postal_code` | text(5) |  | Yes | Five-digit ZIP code of the customer's address, stored as text so leading zeros are kept. | 95814 |
 
 ### 9.2 Define the `sales.sales_order` table
 
-**Grain:** One row per customer order (header).
+**Purpose:** Records each order a customer places. The header holds the customer, date and status; the items are in `sales.sales_order_line`.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `order_id` | integer | PK | Yes | Identifier |
-| b | `order_number` | text | UK | Yes | Business number of the order |
-| c | `customer_id` | integer | FK | Yes | Customer who placed the order; references `sales.customer` |
-| d | `order_datetime` | datetime |  | Yes | Order date and time |
-| e | `order_status` | code |  | Yes | COMPLETE, PENDING_PAYMENT, PROCESSING, PENDING, CLOSED, ON_HOLD, SUSPECTED_FRAUD, CANCELED or PAYMENT_REVIEW |
-| f | `payment_type` | code |  | Yes | DEBIT, TRANSFER, PAYMENT or CASH |
+**Grain:** One row per customer order.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `order_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each customer order, with no business meaning. The value never changes and is never reused. | 35021 |
+| b | `order_number` | text | UK | Yes | Unique key (business key). Order number shown to the customer, unique across orders. | SO-2016-035021 |
+| c | `customer_id` | integer | FK | Yes | Foreign key to `sales.customer`. Customer who placed the order. | 10452 |
+| d | `order_datetime` | datetime |  | Yes | Date and time the order was placed. | 2016-06-14 09:32 |
+| e | `order_status` | code |  | Yes | Where the order stands: COMPLETE, CLOSED, PENDING, PENDING_PAYMENT, PROCESSING, ON_HOLD, PAYMENT_REVIEW, CANCELED or SUSPECTED_FRAUD. CANCELED and SUSPECTED_FRAUD orders earn no revenue. | COMPLETE |
+| f | `payment_type` | code |  | Yes | How the customer pays: DEBIT, TRANSFER, PAYMENT or CASH. | DEBIT |
 
 ### 9.3 Define the `sales.sales_order_line` table
 
-**Grain:** One row per item on a customer order.
+**Purpose:** Records each product on a customer order, with quantity, price, discount and the amount charged.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `order_line_id` | integer | PK | Yes | Identifier |
-| b | `order_id` | integer | FK | Yes | Customer order; references `sales.sales_order` |
-| c | `item_id` | integer | FK | Yes | Product ordered; references `ref.item` |
-| d | `quantity` | decimal |  | Yes | Units ordered |
-| e | `unit_price` | decimal |  | Yes | Selling price per unit |
-| f | `discount_amount` | decimal |  | Yes | Discount on the line |
-| g | `net_amount` | decimal |  | Yes | Quantity times unit price minus discount |
+**Grain:** One row per product on a customer order.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `order_line_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each order line, with no business meaning. The value never changes and is never reused. | 88213 |
+| b | `order_id` | integer | FK | Yes | Foreign key to `sales.sales_order`. Customer order the line belongs to. | 35021 |
+| c | `item_id` | integer | FK | Yes | Foreign key to `ref.item`. Product ordered. | 365 |
+| d | `quantity` | decimal |  | Yes | Number of units ordered. | 3 |
+| e | `unit_price` | decimal |  | Yes | Selling price per unit in US dollars, before discount. | 24.99 |
+| f | `discount_amount` | decimal |  | Yes | Total discount on the line in US dollars. Zero when there is no discount. | 7.50 |
+| g | `net_amount` | decimal |  | Yes | Amount charged for the line in US dollars: quantity times unit price minus discount. Revenue is the net amount of shipped lines. | 67.47 |
 
 ## 10. Define the supply chain and logistics tables
 
@@ -453,41 +505,47 @@ The model holds 32 tables and 50 foreign key relationships.
 
 ### 10.1 Define the `sales.shipment` table
 
-**Grain:** One row per shipped customer order (an order ships once, complete).
+**Purpose:** Records how and when each customer order was shipped, whether the order arrived on time, and what shipping cost.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `shipment_id` | integer | PK | Yes | Identifier |
-| b | `order_id` | integer | FK, UK | Yes | Customer order shipped; references `sales.sales_order` |
-| c | `ship_from_location_id` | integer | FK | Yes | Distribution center that ships the order; references `ref.location` |
-| d | `ship_datetime` | datetime |  | Yes | Ship date and time |
-| e | `ship_mode` | code |  | Yes | STANDARD_CLASS, SECOND_CLASS, FIRST_CLASS or SAME_DAY |
-| f | `scheduled_ship_days` | integer |  | Yes | Promised days from order to delivery |
-| g | `actual_ship_days` | integer |  | Yes | Actual days from order to delivery |
-| h | `delivery_status` | code |  | Yes | LATE, ADVANCE, ON_TIME or CANCELED |
-| i | `freight_cost` | decimal |  | Yes | Units shipped times the rate for the shipping mode and distance band |
+**Grain:** One row per shipped customer order; an order ships once, complete.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `shipment_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each shipment, with no business meaning. The value never changes and is never reused. | 33980 |
+| b | `order_id` | integer | FK, UK | Yes | Foreign key to `sales.sales_order`; unique key. Customer order shipped. Each order has at most one shipment. | 35021 |
+| c | `ship_from_location_id` | integer | FK | Yes | Foreign key to `ref.location`. Distribution center the order shipped from: the one that serves the customer's state in `ref.service_area`. | 2 (DC_WEST) |
+| d | `ship_datetime` | datetime |  | Yes | Date and time the order left the distribution center. | 2016-06-15 14:05 |
+| e | `ship_mode` | code |  | Yes | Shipping service: STANDARD_CLASS, SECOND_CLASS, FIRST_CLASS or SAME_DAY. Faster services promise fewer days and cost more. | STANDARD_CLASS |
+| f | `scheduled_ship_days` | integer |  | Yes | Number of days promised to the customer for delivery, counted from the order date. | 4 |
+| g | `actual_ship_days` | integer |  | Yes | Number of days delivery really took, counted from the order date. | 6 |
+| h | `delivery_status` | code |  | Yes | Delivery outcome: LATE (actual days above scheduled days), ON_TIME (equal), ADVANCE (fewer days than scheduled) or CANCELED (the order never shipped). | LATE |
+| i | `freight_cost` | decimal |  | Yes | Shipping cost in US dollars: units shipped times the `ref.freight_rate` cost per unit for the shipping mode and the distance to the customer's state. | 4.05 |
 
 ### 10.2 Define the `ref.service_area` table
 
-**Grain:** One row per state: the distribution center that serves the state.
+**Purpose:** Records which distribution center ships the orders of each state: the distribution center nearest to the state.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `state_code` | text(2) | PK, FK | Yes | State served; references `ref.state` |
-| b | `location_id` | integer | FK | Yes | Nearest distribution center, which ships every order for the state; references `ref.location` |
-| c | `distance_miles` | decimal |  | Yes | Great-circle distance from the state center point to the distribution center |
+**Grain:** One row per US state.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `state_code` | text(2) | PK, FK | Yes | Primary key; foreign key to `ref.state`. State whose customers are served. Each state appears once, so each state has exactly one serving distribution center. | NV |
+| b | `location_id` | integer | FK | Yes | Foreign key to `ref.location`. Distribution center that ships every order going to the state. The `dfgen` tool picks the distribution center with the shortest distance to the state. | 2 (DC_WEST) |
+| c | `distance_miles` | decimal |  | Yes | Straight-line distance in miles from the center of the state to the distribution center. The distance decides the freight band in `ref.freight_rate`. | 410.5 |
 
 ### 10.3 Define the `ref.freight_rate` table
 
+**Purpose:** Holds the price list for shipping customer orders, by shipping mode and distance.
+
 **Grain:** One row per shipping mode and distance band.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `freight_rate_id` | integer | PK | Yes | Identifier |
-| b | `ship_mode` | code |  | Yes | STANDARD_CLASS, SECOND_CLASS, FIRST_CLASS or SAME_DAY |
-| c | `min_distance_miles` | decimal |  | Yes | Lower bound of the distance band, inclusive |
-| d | `max_distance_miles` | decimal |  | No | Upper bound of the distance band, exclusive; empty for the last band |
-| e | `cost_per_unit` | decimal |  | Yes | Freight cost per unit shipped |
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `freight_rate_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each rate, with no business meaning. The value never changes and is never reused. | 6 |
+| b | `ship_mode` | code |  | Yes | Shipping service the rate applies to: STANDARD_CLASS, SECOND_CLASS, FIRST_CLASS or SAME_DAY. | SECOND_CLASS |
+| c | `min_distance_miles` | decimal |  | Yes | Start of the distance band in miles. A shipment falls in the band when the shipment distance is at least the start value. | 500 |
+| d | `max_distance_miles` | decimal |  | No | End of the distance band in miles. A shipment falls in the band when the shipment distance is below the end value. Empty for the last band, which has no upper limit. | 1000 |
+| e | `cost_per_unit` | decimal |  | Yes | Freight cost in US dollars for each unit shipped in the band. | 1.85 |
 
 ## 11. Define the finance tables
 
@@ -495,87 +553,101 @@ The model holds 32 tables and 50 foreign key relationships.
 
 ### 11.1 Define the `fin.supplier_invoice` table
 
-**Grain:** One row per supplier invoice (header).
+**Purpose:** Records each bill received from a supplier (accounts payable). The header holds the supplier and dates; the billed items are in `fin.supplier_invoice_line`.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `supplier_invoice_id` | integer | PK | Yes | Identifier |
-| b | `supplier_id` | integer | FK | Yes | Supplier who billed; references `proc.supplier` |
-| c | `supplier_invoice_number` | text |  | Yes | Supplier's own invoice number; unique per supplier |
-| d | `invoice_date` | date |  | Yes | Invoice date |
-| e | `due_date` | date |  | Yes | Invoice date plus the supplier's payment terms |
+**Grain:** One row per supplier invoice.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `supplier_invoice_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each supplier invoice, with no business meaning. The value never changes and is never reused. | 4410 |
+| b | `supplier_id` | integer | FK | Yes | Foreign key to `proc.supplier`. Supplier who sent the bill. | 12 |
+| c | `supplier_invoice_number` | text |  | Yes | Invoice number printed by the supplier. Unique for one supplier; two suppliers may use the same number. | INV-88120 |
+| d | `invoice_date` | date |  | Yes | Date on the invoice. Payment terms are counted from the invoice date. | 2016-03-25 |
+| e | `due_date` | date |  | Yes | Date payment is due: the invoice date plus the supplier's payment terms days. | 2016-04-24 |
 
 ### 11.2 Define the `fin.supplier_invoice_line` table
 
-**Grain:** One row per purchase order line billed on a supplier invoice.
+**Purpose:** Records each purchase order line billed on a supplier invoice. The three-way match compares the invoice lines with the purchase order lines and the goods receipt lines.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `supplier_invoice_line_id` | integer | PK | Yes | Identifier |
-| b | `supplier_invoice_id` | integer | FK | Yes | Supplier invoice; references `fin.supplier_invoice` |
-| c | `po_line_id` | integer | FK | Yes | Purchase order line billed; references `proc.purchase_order_line` |
-| d | `invoiced_quantity` | decimal |  | Yes | Quantity billed |
-| e | `unit_price` | decimal |  | Yes | Price billed |
-| f | `line_amount` | decimal |  | Yes | Invoiced quantity times unit price |
+**Grain:** One row per purchase order line billed on an invoice.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `supplier_invoice_line_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each invoice line, with no business meaning. The value never changes and is never reused. | 6620 |
+| b | `supplier_invoice_id` | integer | FK | Yes | Foreign key to `fin.supplier_invoice`. Supplier invoice the line belongs to. | 4410 |
+| c | `po_line_id` | integer | FK | Yes | Foreign key to `proc.purchase_order_line`. Purchase order line being billed. | 80233 |
+| d | `invoiced_quantity` | decimal |  | Yes | Quantity the supplier billed. Should equal the accepted quantity; a difference is a three-way match exception. | 1000 |
+| e | `unit_price` | decimal |  | Yes | Price per unit in US dollars the supplier billed. Should equal the purchase order price; a difference is a price variance. | 14.50 |
+| f | `line_amount` | decimal |  | Yes | Amount billed for the line in US dollars: invoiced quantity times unit price. | 14500.00 |
 
 ### 11.3 Define the `fin.supplier_payment` table
 
-**Grain:** One row per payment of a supplier invoice (one payment per invoice).
+**Purpose:** Records each payment made to a supplier. Each invoice is paid in full by one payment.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `supplier_payment_id` | integer | PK | Yes | Identifier |
-| b | `supplier_invoice_id` | integer | FK, UK | Yes | Supplier invoice paid; references `fin.supplier_invoice` |
-| c | `payment_date` | date |  | Yes | Date paid |
-| d | `amount` | decimal |  | Yes | Amount paid |
+**Grain:** One row per supplier invoice paid.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `supplier_payment_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each payment, with no business meaning. The value never changes and is never reused. | 4305 |
+| b | `supplier_invoice_id` | integer | FK, UK | Yes | Foreign key to `fin.supplier_invoice`; unique key. Invoice paid. Each invoice has at most one payment. | 4410 |
+| c | `payment_date` | date |  | Yes | Date the money left the company. A payment after the due date is a late payment. | 2016-04-22 |
+| d | `amount` | decimal |  | Yes | Amount paid in US dollars. | 14500.00 |
 
 ### 11.4 Define the `fin.customer_invoice` table
 
-**Grain:** One row per shipped customer order (no invoice for canceled or suspected-fraud orders).
+**Purpose:** Records each bill sent to a customer (accounts receivable). An invoice is created when an order ships; canceled and suspected-fraud orders get no invoice.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `customer_invoice_id` | integer | PK | Yes | Identifier |
-| b | `invoice_number` | text | UK | Yes | Business number of the invoice |
-| c | `shipment_id` | integer | FK, UK | Yes | Shipment invoiced; the order and customer follow from the shipment; references `sales.shipment` |
-| d | `invoice_date` | date |  | Yes | Ship date |
-| e | `due_date` | date |  | Yes | Invoice date for CONSUMER customers; invoice date plus 30 days otherwise |
-| f | `amount` | decimal |  | Yes | Sum of net_amount on the order lines |
+**Grain:** One row per shipped customer order.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `customer_invoice_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each customer invoice, with no business meaning. The value never changes and is never reused. | 31877 |
+| b | `invoice_number` | text | UK | Yes | Unique key (business key). Invoice number shown to the customer, unique across customer invoices. | CI-2016-031877 |
+| c | `shipment_id` | integer | FK, UK | Yes | Foreign key to `sales.shipment`; unique key. Shipment being billed. Each shipment has at most one invoice; the order and the customer are found through the shipment. | 33980 |
+| d | `invoice_date` | date |  | Yes | Date of the invoice: the ship date, because revenue is recognized when goods ship. | 2016-06-15 |
+| e | `due_date` | date |  | Yes | Date payment is due: the invoice date for CONSUMER customers, the invoice date plus 30 days for CORPORATE and HOME_OFFICE customers. | 2016-07-15 |
+| f | `amount` | decimal |  | Yes | Amount billed in US dollars: the sum of the net amounts of the order's lines. | 67.47 |
 
 ### 11.5 Define the `fin.customer_receipt` table
 
-**Grain:** One row per payment received from a customer.
+**Purpose:** Records each payment received from a customer.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `customer_receipt_id` | integer | PK | Yes | Identifier |
-| b | `customer_invoice_id` | integer | FK | Yes | Customer invoice paid; references `fin.customer_invoice` |
-| c | `receipt_date` | date |  | Yes | Date the money arrived |
-| d | `amount` | decimal |  | Yes | Amount received |
+**Grain:** One row per payment received.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `customer_receipt_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each customer payment, with no business meaning. The value never changes and is never reused. | 30551 |
+| b | `customer_invoice_id` | integer | FK | Yes | Foreign key to `fin.customer_invoice`. Customer invoice the payment settles. | 31877 |
+| c | `receipt_date` | date |  | Yes | Date the money arrived. A receipt after the due date is a late payment. | 2016-07-20 |
+| d | `amount` | decimal |  | Yes | Amount received in US dollars. | 67.47 |
 
 ### 11.6 Define the `fin.budget` table
 
+**Purpose:** Holds the planned spending of each department for each month, so actual spending can be compared with the plan.
+
 **Grain:** One row per department, month and budget type.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `budget_id` | integer | PK | Yes | Identifier |
-| b | `department_id` | integer | FK | Yes | Department; references `ref.department` |
-| c | `budget_month` | date |  | Yes | First day of the month |
-| d | `budget_type` | code |  | Yes | OPERATING (every department) or PURCHASING (Procurement only) |
-| e | `budget_amount` | decimal |  | Yes | Budgeted amount |
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `budget_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each budget row, with no business meaning. The value never changes and is never reused. | 212 |
+| b | `department_id` | integer | FK | Yes | Foreign key to `ref.department`. Department the budget belongs to. | 1 (Procurement) |
+| c | `budget_month` | date |  | Yes | Month the budget covers, stored as the first day of the month. | 2016-03-01 |
+| d | `budget_type` | code |  | Yes | What the budget covers: OPERATING (running costs such as salaries and rent, for every department) or PURCHASING (buying goods from suppliers, for Procurement only). | PURCHASING |
+| e | `budget_amount` | decimal |  | Yes | Planned amount in US dollars for the department, month and type. | 450000.00 |
 
 ### 11.7 Define the `fin.operating_expense` table
 
-**Grain:** One row per operating expense of a department.
+**Purpose:** Records the running costs of each department, such as salaries, rent and utilities. Purchases of goods are not operating expenses.
 
-| # | Column | Type | Key | Required | Description |
-|---|---|---|---|---|---|
-| a | `expense_id` | integer | PK | Yes | Identifier |
-| b | `department_id` | integer | FK | Yes | Department; references `ref.department` |
-| c | `expense_date` | date |  | Yes | Date incurred and paid |
-| d | `expense_category` | code |  | Yes | SALARIES, RENT, UTILITIES or OTHER |
-| e | `amount` | decimal |  | Yes | Amount |
+**Grain:** One row per expense.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `expense_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each expense, with no business meaning. The value never changes and is never reused. | 9034 |
+| b | `department_id` | integer | FK | Yes | Foreign key to `ref.department`. Department that incurred the cost. | 6 (Finance) |
+| c | `expense_date` | date |  | Yes | Date the cost was incurred and paid. | 2016-03-31 |
+| d | `expense_category` | code |  | Yes | Kind of cost: SALARIES, RENT, UTILITIES or OTHER. | SALARIES |
+| e | `amount` | decimal |  | Yes | Amount in US dollars. | 38000.00 |
 
 ## 12. Connect the business functions
 
@@ -589,7 +661,7 @@ Links to shared master data are left out: every function points at `ref.item`, `
 |---|---|---|---|---|
 | a | `inv.inventory_transaction.receipt_line_id` | `proc.goods_receipt_line` | Procurement to Inventory | Accepted goods enter stock |
 | b | `mfg.production_order.delayed_by_po_line_id` | `proc.purchase_order_line` | Procurement to Manufacturing | A late supplier delivery delays a production order |
-| c | `fin.supplier_invoice_line.po_line_id` | `proc.purchase_order_line` | Procurement to Finance | The invoice line is matched against the order line and its receipts |
+| c | `fin.supplier_invoice_line.po_line_id` | `proc.purchase_order_line` | Procurement to Finance | The invoice line is matched against the order line and the receipt lines of the order line |
 | d | `fin.supplier_invoice.supplier_id` | `proc.supplier` | Procurement to Finance | The supplier who bills, and whose payment terms set the due date |
 | e | `inv.inventory_transaction.production_issue_id` | `mfg.production_issue` | Manufacturing to Inventory | Raw materials leave plant stock |
 | f | `inv.inventory_transaction.production_order_id` | `mfg.production_order` | Manufacturing to Inventory | Finished goods enter plant stock |
@@ -643,7 +715,7 @@ c. **Order-to-cash.** A `sales.customer` places a `sales.sales_order` with `sale
 | b | `inv.inventory_transaction` replaces `source_document_type` and `source_document_id` with five optional foreign keys | The database can enforce a real foreign key, and the ER diagram can show the link |
 | c | `inv.inventory_transaction` gains the `OPENING_BALANCE` type | The stock roll-forward needs an opening balance |
 | d | `sales.customer` gains `city`, `state_code` and `postal_code`; the customer address is the ship-to address | Revenue by state and nearest-DC shipping need the customer address |
-| e | `ref.state` and `ref.service_area` are added; `ref.location` gains `city`, `state_code`, `latitude` and `longitude` and drops `market`; the `ref.geography` table is removed | The shipping DC is chosen by distance, not by market |
+| e | `ref.state` and `ref.service_area` are added; `ref.location` gains `state_code` and drops `market`; the `ref.geography` table is removed | The shipping DC is chosen by distance, not by market. The latitudes and longitudes used to measure distance stay in a `dfgen` configuration file; only the result, the serving DC and the distance for each state, is stored in `ref.service_area` |
 | f | `ref.freight_rate` is keyed by shipping mode and distance band instead of market | Freight cost rises with distance |
 | g | Business numbers and codes are added: `item_code`, `supplier_code`, `customer_code`, `po_number`, `receipt_number`, `transfer_number`, `production_order_number`, `order_number`, `invoice_number` | Primary keys stay internal; people read business numbers |
 | h | `fin.customer_invoice` references `shipment_id` instead of `order_id` | Revenue is recognized at shipment, so the invoice follows the shipment |
@@ -672,7 +744,7 @@ c. **Order-to-cash.** A `sales.customer` places a `sales.sales_order` with `sale
 | # | Point | Proposal | Reviewer |
 |---|---|---|---|
 | a | Supplier invoices and payments in the `fin` schema | Agree to the move | Finance lead and procurement lead |
-| b | A supplier invoice may bill lines from more than one purchase order | Allow; each invoice line names its purchase order line | Finance lead |
+| b | A supplier invoice may bill lines from more than one purchase order | Allow; each invoice line names the purchase order line being billed | Finance lead |
 | c | One payment per supplier invoice | Keep for the first release | Finance lead |
 | d | One shipment per customer order | Keep for the first release | Supply chain lead |
 | e | Raw materials need their own item categories, for example Rubber or Steel | Add raw material categories to `ref.item_category` under a Raw Materials product department | Procurement lead |

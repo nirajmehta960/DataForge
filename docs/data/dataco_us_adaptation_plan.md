@@ -154,7 +154,7 @@ b. Every customer and every order takes the region of the customer's state. Regi
 
 ### 6.6 Ship each order from the nearest DC
 
-a. Give each DC a latitude and longitude in `ref.location`.
+a. Hold the latitude and longitude of each DC in the `config/dc_location.csv` file. The database stores no coordinates.
 
 b. `dfgen` calculates the great-circle distance from each state center point to each DC and assigns every state to the nearest DC. The result is held in the `config/state_dc_map.csv` file, so the assignment can be read and checked.
 
@@ -229,7 +229,7 @@ e. Product and category analysis over a wider product range.
 | e | [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md), section 4.1 "Keep 29 columns" | Rows r to v (`Market`, `Order Region`, `Order Country`, `Order State`, `Order City`) leave the kept list; customer city, state and ZIP code join the kept list |
 | f | [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md), section 4.2 "Drop 24 columns" | Rows o to r leave the dropped list; the ship-to columns join the dropped list |
 | g | [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md), section 4.3 "Apply the DataCo reading rules" | The rules in sections 6.1 to 6.3 replace the Spanish country-name translation |
-| h | [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md), section 5.1 "Master and reference data" | `ref.location` holds five rows (the plant and four DCs) with latitude and longitude instead of a market; `ref.freight_rate` uses distance bands instead of markets |
+| h | [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md), section 5.1 "Master and reference data" | `ref.location` holds five rows (the plant and four DCs) with a state code instead of a market; `ref.freight_rate` uses distance bands instead of markets |
 | i | [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md), section 6 "Apply the identity and provenance rules" | The `adaptation_code` column in section 7 |
 
 ## 11. List the open points for team review
