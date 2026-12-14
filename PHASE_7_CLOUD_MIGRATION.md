@@ -2,24 +2,24 @@
 
 | Status | Owner | Days | Depends on |
 |---|---|---|---|
-| Not started (after D15) | Niraj Mehta | No fixed date | Phases 0–6 complete |
+| Not started (after Phase 6) | Supply chain lead | No fixed date | Phases 0–6 complete |
 
 Part of the [project plan](PROJECT_PLAN.md).
 
 ## Objective
 
-Run the same system in the cloud: Azure Data Factory (ADF) for ingestion and orchestration, and Snowflake as the warehouse. It has to produce exactly the same numbers as the local SQL Server build.
+Run the same system in the cloud: Azure Data Factory (ADF) for ingestion and orchestration, and Snowflake as the warehouse. It has to produce exactly the same numbers as the local SQL Server build. Work on this phase starts only after Phase 6 is complete.
 
 ## Who does what
 
-| Niraj (supply chain + platform) | Ishan (finance) | Akansha (procurement) |
+| Supply chain lead (supply chain + platform) | Finance lead | Procurement lead |
 |---|---|---|
 | Azure setup, ADF pipelines, Snowflake setup, procedure ports for supply-chain facts; migration notes | Port the finance procedures and reconciliation checks; repoint the shared semantic model | Port the procure-to-pay procedures and DQ checks; verify procurement dashboards on Snowflake |
 
 ## Timeline
 
 There's no fixed date. Suggested order, with the 30-day Snowflake trial in mind:
-1. Azure foundations; `EF_ERP` on Azure SQL Database; ADF copy pipelines.
+1. Azure foundations; `DF_ERP` on Azure SQL Database; ADF copy pipelines.
 2. Snowflake RAW → CORE: port the procedures.
 3. Power BI repointed; reconciliation; cost and runtime comparison.
 
@@ -27,7 +27,7 @@ There's no fixed date. Suggested order, with the 30-day Snowflake trial in mind:
 
 - **Azure** (Azure for Students):
   - ADLS Gen2 storage
-  - Azure SQL Database (free offer) hosting `EF_ERP`, loaded with the same `efgen load`
+  - Azure SQL Database (free offer) hosting `DF_ERP`, loaded with the same `dfgen load`
   - ADF, connected to the git repo, copying incrementally to parquet; one control table lists what to copy (control table → Lookup → ForEach → Copy)
 - **Snowflake:**
   - schemas `RAW, STAGING, CORE, MART`

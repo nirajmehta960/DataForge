@@ -2,21 +2,21 @@
 
 | Status | Owner | Days | Depends on |
 |---|---|---|---|
-| Later | To be assigned | No fixed date | Phase 5 warehouse (features); Phase 4 planted-anomaly labels |
+| Not started (after Phase 6) | To be assigned | No fixed date | Phase 5 warehouse (features); Phase 4 planted-anomaly labels |
 
 Part of the [project plan](PROJECT_PLAN.md).
 
 ## Objective
 
-Build forecasting, risk and anomaly models on warehouse features, and write their predictions back to the warehouse for the dashboards.
+Build forecasting, risk and anomaly models on warehouse features, and write their predictions back to the warehouse for the dashboards. Work on this phase starts only after Phase 6 is complete.
 
 ## Who does what
 
-Each model is led by its domain expert:
+Each model is led by its domain lead:
 
-| Niraj (supply chain + platform) | Ishan (finance) | Akansha (procurement) |
+| Supply chain lead (supply chain + platform) | Finance lead | Procurement lead |
 |---|---|---|
-| Demand forecasting; late-delivery risk at order time; safety-stock and reorder optimization (OR-Tools); ML platform (tracking, CI gates) | Cash and spend forecasting; invoice anomaly detection (with Akansha) | Supplier risk scoring; invoice anomaly detection (with Ishan) |
+| Demand forecasting; late-delivery risk at order time; safety-stock and reorder optimization (OR-Tools); ML platform (tracking, CI gates) | Cash and spend forecasting; invoice anomaly detection (with the procurement lead) | Supplier risk scoring; invoice anomaly detection (with the finance lead) |
 
 ## Built in during Phases 0–6
 
@@ -31,7 +31,7 @@ These are designed in now so this phase doesn't need rework:
 | Model | Domain | Notes |
 |---|---|---|
 | Demand forecasting (item or category × market, weekly) | Supply chain | Baselines first (naive, moving average); report MAE/RMSE/WAPE |
-| Late-delivery risk at order time | Supply chain | Only features known at order time; no actual shipping days or post-shipment fields (leakage) |
+| Late-delivery risk at order time | Supply chain | Only features known at order time; no actual shipping days, `Late_delivery_risk` or other post-shipment fields (leakage) |
 | Supplier risk scoring | Procurement | Operational risk only: on-time, quality, price volatility, concentration |
 | Invoice anomaly detection | Procurement / finance | Evaluated against the planted-anomaly labels |
 | Cash and spend forecasting | Finance | From GL and AP history |

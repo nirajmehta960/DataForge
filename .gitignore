@@ -5,3 +5,8 @@ CLAUDE.local.md
 
 # macOS
 .DS_Store
+
+# Data files: downloaded and generated data never enter git; data/manifests/ is committed
+data/*.csv
+data/raw/
+data/generated/
