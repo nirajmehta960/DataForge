@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 0.1 | Proposed, pending team review. The figures in this document were checked against the downloaded DataCo file on 2026-12-13 | 2026-12-13 | a. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>b. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1 |
+| 0.1 | Superseded on 2026-12-17 by [synthetic_data_plan.md](synthetic_data_plan.md): every record is now generated, and DataCo is a calibration source only. Kept for the record of the DataCo findings in section 3.1. The figures in this document were checked against the downloaded DataCo file on 2026-12-13 | 2026-12-13 | a. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>b. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1 |
 
 **Purpose:**
 
