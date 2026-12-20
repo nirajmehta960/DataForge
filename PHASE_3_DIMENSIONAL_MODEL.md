@@ -2,7 +2,7 @@
 
 | Status | Owner | Days | Depends on |
 |---|---|---|---|
-| Not started | Procurement lead | D5 | Phase 1 KPI dictionary; Phase 2 ERP model |
+| Design v0.2 aligned to all 51 KPIs and implemented in `sql/dw/01`–`09` (2026-12-20); ready to execute in SSMS after `DF_ERP` loads | Procurement lead | D5 | Phase 1 requirements & `kpi_dictionary.csv`; Phase 2 ERP model |
 
 Part of the [project plan](PROJECT_PLAN.md).
 

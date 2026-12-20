@@ -60,11 +60,11 @@ The domain roles and the supply chain lead's data engineering lead are team deci
 
 | Phase | Supply chain lead (supply chain + platform) | Finance lead | Procurement lead |
 |---|---|---|---|
-| 0 Setup & profiling | Repo, CI, environments, `dfgen download`; profile fulfillment and demand columns | Profile financial columns: sales, discounts, profit, implied unit cost, order statuses | Profile the product/category hierarchy (make/buy candidates); start the requirements update |
+| 0 Setup & profiling | Repo, Python environment, `dfgen` skeleton and `dfgen download`; DataCo calibration profile | Install SQL Server 2022 + SSMS + Power BI Desktop on Windows (or review finance calibration figures) | Install SQL Server 2022 + SSMS + Power BI Desktop on Windows; review product calibration figures; start the requirements update |
 | 1 Requirements | Inventory-to-operations and order-to-cash process maps; supply-chain and inventory KPIs; make/buy list; BOM templates; reason codes | Finance KPIs; chart of accounts; posting rules; revenue-recognition, AR and budget rules | Procure-to-pay process map; procurement KPIs; supplier profiles, payment terms, three-way-match tolerances; business requirements, scenario doc, traceability matrix |
 | 2 ERP model | `sales`, `inv`, `mfg`, `ref` schemas | `fin` schema; integrates and deploys all DDL | `proc` schema |
 | 3 Dimensional model | Sales, inventory and production facts; item, location, geography, customer, ship-mode, order-profile dimensions | GL, budget and open-items facts; GL-account and cost-center dimensions | Procure-to-pay facts; supplier dimension; bus matrix and warehouse DDL integration |
-| 4 Generator | Framework (CLI, seeds, manifest, validation, load, `dw build`); DataCo normalization; item/location master data; demand; inventory ledger; manufacturing (slice B) | Posting engine; slice C (operating expenses by department, budget, AR and customer receipts, cash); finance validation checks | Procurement module: suppliers and approved lists, reorder-point POs, receipts, invoices, payments, planted anomalies; raw-material POs from MRP (slice B) |
+| 4 Generator | Builds every module: framework, synthetic price drift, master data, demand, daily stock simulation, manufacturing (slice B), finance (slice C), source extracts | Reviews slice C (invoices, receipts, payments, operating expenses, budgets) | Reviews suppliers, purchasing rules, and three-way-match exceptions |
 | 5 Warehouse + ETL | SSIS framework (master, extract, logging), SSISDB, SQL Agent, incremental demo; supply-chain procedures | Finance procedures and SSIS packages; reconciliation checks (trial balance, subledgers, roll-forward) | Procure-to-pay procedures, DQ checks and SSIS packages |
 | 6 Power BI | Supply Chain Performance; review of Inventory Analytics | Shared semantic model; Financial Performance; Executive Overview (coordinates, everyone adds tiles) | Procurement Analytics; Inventory Analytics; user-acceptance testing |
 
@@ -74,7 +74,7 @@ The domain roles and the supply chain lead's data engineering lead are team deci
 |---|---|
 | Integration PC (the supply chain lead's Windows PC) | Integration environment: SQL Server 2022 Developer (`DF_ERP`, `DF_DW`, the SSIS catalog SSISDB, SQL Agent), SSMS, Visual Studio + SSIS, Power BI Desktop |
 | Two Azure Windows VMs, one each for the finance and procurement leads (Azure for Students credit, auto-shutdown; a few dollars a day) | Power BI Desktop, Visual Studio + SSIS for their own packages, and SQL Server 2022 Developer holding a copy of the warehouse. Set up by D5–D6. |
-| Everyone's laptop | SQL Server 2022 in Docker for SQL development; Python 3.12 via `uv` for `dfgen` |
+| Everyone's laptop | Python 3.12 via `uv` for `dfgen`; SQL Server 2022 Developer, SSMS, and Power BI Desktop on Windows (no Docker needed) |
 
 Any machine can rebuild the warehouse without SSIS by running `dfgen dw build`, which executes the same T-SQL procedures SSIS calls. SSIS stays the official pipeline: it handles orchestration, logging, incremental runs and scheduling.
 
@@ -101,35 +101,36 @@ Any machine can rebuild the warehouse without SSIS by running `dfgen dw build`, 
 | Area | Decision | Made by | Why / note |
 |---|---|---|---|
 | Project name | **DataForge.** Code identifiers follow the name: the `dfgen` tool and the `DF_ERP` and `DF_DW` databases. | Team | Replaces the working name Enterprise Flow. |
-| Backbone data | DataCo: Kaggle `shashwatwork/dataco-smart-supply-chain-for-big-data-analysis`, a mirror of Mendeley v5 | Team | |
-| Business processes | **Three:** procure-to-pay, inventory-to-operations, order-to-cash. Finance records the financial effect of all three through the light GL. | Team | Matches the business requirements document. |
+| Data source | **Fully synthetic.** `dfgen` generates every record for one US company from 2010 to 2019 with no macro events, as [synthetic_data_plan.md](docs/data/synthetic_data_plan.md) v0.3 defines. DataCo (Kaggle `shashwatwork/dataco-smart-supply-chain-for-big-data-analysis`, a mirror of Mendeley v5) supplies calibration figures only. | Team, 2026-12-19 | Simplified to focus on learning data engineering and AI/ML without macro-shock or regulatory overhead. |
+| Business processes | **Three:** procure-to-pay, inventory-to-operations, order-to-cash. Finance figures come from invoices, receipts, payments, operating expenses and budgets. | Team | Matches the business requirements document. |
 | Manufacturing scope | **Hybrid make + buy.** Equipment-type lines are made in-house with BOMs. Brand-heavy lines are bought as finished merchandise. Make-to-stock. | Team | The per-product list is fixed in Phase 1 from the profiled categories. |
-| Ledger scope | **Light GL.** Key events post journal entries; the trial balance nets to zero every month; AP, AR and inventory equal their control accounts; operating expenses post monthly by department. No month-end close, depreciation or tax. | Team | Keeps Net Profit, Cash Flow and AP/AR real and reconciled at lower cost than a full ledger. |
+| Ledger scope | **No general ledger in Phases 0 to 6.** The business requirements moved journal entries and the trial balance to future scope; finance KPIs are calculated from the finance tables. | Team | Keeps the project focused on learning the tools. |
 | Inventory valuation | **Moving weighted average cost** per item per location, recalculated at every receipt. Issues, shipments and transfers out are valued at the current average. | Team | Replaces standard cost. |
 | KPI targets | **None.** Dashboards show actuals, trends and comparison with the generated budget. | Team | No target is invented without a source. |
 | Timeline | Phases 0–6 in 15 working days, full time; Phases 7–8 only after Phase 6 is complete | Team | |
 | Team model | Everyone works in every phase. Domain roles: supply chain lead (supply chain + finance where it meets supply chain), finance lead, procurement lead. The supply chain lead also leads the data engineering platform. | Team | Phase owners and the per-phase split (§2) are proposals. |
-| Local stack | The integration PC runs SQL Server 2022, SSIS, SSMS and Power BI Desktop. The finance and procurement leads each get an Azure Windows VM. Development uses SQL Server 2022 in Docker. | PC and SQL Server: team. VMs and version pin: proposal. | All three build Power BI pages and SSIS packages in weeks 2–3. |
+| Local stack | SQL Server 2022 Developer, SSMS, and Power BI Desktop on Windows. Data is loaded through SSMS / T-SQL (or Python) and visualized in Power BI Desktop. Docker and CI workflows are omitted until needed. | Team, 2026-12-19 | Keeps setup simple while focusing step by step through Power BI. |
 | Cloud stack (later) | ADF for ingestion and orchestration; Snowflake as the warehouse | Team | "Azure Data Warehouse for ETL" is read as ADF. |
 | Architecture | **ERP-first:** a normalized (3NF) operational database `DF_ERP`, loaded by SSIS into a star-schema warehouse `DF_DW` | Proposal | Gives the physical model a real home and SSIS real work. |
 | ETL style | **T-SQL-first:** transformation logic lives in stored procedures. SSIS handles extraction, orchestration, incremental watermarks, logging, error handling and scheduling. | Proposal | Keeps Windows-only work small, lets every machine build the warehouse, and ports directly to Snowflake. |
-| Synthetic method | **Demand-driven simulation**, deterministic: one fixed random seed reproduces the same data. `dfgen` generates every procure-to-pay, inventory, manufacturing and finance record; no external synthetic dataset is adopted. | Team | It's the only method whose numbers reconcile. External synthetic datasets share neither DataCo's products nor its dates. |
+| Synthetic method | **Hybrid demand-driven simulation**, deterministic: demand is generated in bulk, stock is simulated day by day, money is generated in bulk from the events. One seed reproduces the same files. Each run writes a clean truth dataset and dirty source extracts; the ETL loads the extracts into `DF_ERP`. | Team, 2026-12-18 | Only stock depends on the day before; see the "Why" section of [PHASE_4_SYNTHETIC_DATA_GENERATOR.md](PHASE_4_SYNTHETIC_DATA_GENERATOR.md). |
 | Build order | Design all modules in week 1 (Phases 1–3), then build slices **A → C → B** (finance before manufacturing) | Slicing: proposal. Order: team. | If time runs short, finance is protected. |
 | Other PDF sources | DataSF purchasing data is **excluded from the integrated model** and from Phases 0–6: it describes a different organization and shares no keys with DataCo. P3/P4 are used only as references for table design and anomaly patterns. USAspending is deferred. | Team | Keeps v1 to one coherent company. |
-| Time window | Opening balances on 2014-12-31; activity from 2015-01-01 to 2018-01-31; fiscal year = calendar year | Proposal | Matches DataCo. Profiling confirms the exact date span. |
+| Time window | Opening stock on 2009-12-31; activity from 2010-01-01 to 2019-12-31; fiscal year = calendar year | Team, 2026-12-19 | Ten continuous pre-pandemic years give clean trend, seasonality, and forecasting data. |
 | Currency | USD only | Proposal | |
-| Locations | 1 plant + 5 regional distribution centers (DCs), one per DataCo market | Proposal | Enables warehouse-utilization and regional KPIs. |
-| Profit source of truth | The GL. Purchase prices are calibrated to the unit cost implied by DataCo's figures, and DataCo's own profit columns are compared with GL gross profit. | Proposal | Avoids having two competing "profit" numbers. |
+| Locations | 1 plant (Ohio) and 4 distribution centers (California, Texas, Pennsylvania, Georgia); each state is served by the nearest DC | Team, 2026-12-18 | Enables regional and warehouse KPIs. |
+| Profit source of truth | Revenue from shipped order lines; cost from the moving weighted average cost of shipped stock; prices follow simple synthetic annual drift (synthetic data plan section 6.7) | Team, 2026-12-19 | One profit calculation, built in the warehouse, with no external index dependency. |
 | Python | 3.12, managed with `uv` | Proposal | The Mac's default 3.14 is ahead of some data libraries. |
 
 ## 5. Architecture
 
 ```
- Kaggle DataCo CSVs --> data/raw/ (immutable) + data/manifests/ (sha256, rows, license)
+ config/ (catalogue, suppliers, BOM, seasonality, dirty-data rates)
                           |
-        dfgen (Python): clean + normalize DataCo, simulate synthetic operations  <-- config/
-                          |  one CSV per ERP table + run manifest
-                          v  dfgen load --as-of <date>
+        dfgen generate (Python, one seed) --> data/generated/truth/     clean, one CSV per ERP table (tests only)
+                          |              --> data/generated/extracts/  dirty monthly files from 3 source systems
+                          |                  + dq_issue_log.csv + manifest.json
+                          v  ETL: staging -> cleaning rules -> quarantine
         DF_ERP   SQL Server, 3NF   [ref | sales | proc | mfg | inv | fin]        <- physical model
                           |  SSIS: extract (watermarks) -> calls T-SQL procedures (SCD1/2, facts,
                           |        snapshots) -> data-quality (DQ) checks; logging + error handling
@@ -141,17 +142,17 @@ Any machine can rebuild the warehouse without SSIS by running `dfgen dw build`, 
  Later (Phase 7): DF_ERP on Azure SQL DB --ADF--> ADLS Gen2 --> Snowflake RAW -> CORE -> MART --> Power BI
 ```
 
-This matches the research PDF's bronze/silver/gold layers: raw files = Bronze, `DF_ERP` = Silver, `DF_DW` = Gold.
+This matches the research PDF's bronze/silver/gold layers: source extracts = Bronze, `DF_ERP` = Silver, `DF_DW` = Gold.
 
 ## 6. Tools by phase
 
 | Phase | Primary tools | Where |
 |---|---|---|
-| 0 Setup & profiling | Git/GitHub, Docker, uv, Kaggle API, pandas, ydata-profiling | any; installs on the integration PC |
+| 0 Setup & profiling | Git/GitHub, uv, kagglehub, pandas, SQL Server 2022 + SSMS on Windows | Windows for SQL Server/SSMS |
 | 1 Requirements | Markdown, draw.io (process maps), CSV (KPI dictionary, traceability matrix) | any |
 | 2 ERP model | DBML / dbdiagram.io, T-SQL DDL, VS Code MSSQL or SSMS | any |
 | 3 Dimensional model | Bus matrix, DBML, T-SQL DDL, source-to-target mapping (CSV) | any |
-| 4 Generator | Python 3.12, pandas, numpy, Faker, pydantic, typer, pytest, bcp | any |
+| 4 Generator | Python 3.12, pandas, numpy, pydantic, PyYAML, typer, pytest, ruff | any |
 | 5 Warehouse + ETL | T-SQL procedures, SSIS (Visual Studio), SSISDB, SQL Agent, sqlfluff | procedures: any. SSIS: Windows (integration PC/VMs). |
 | 6 Power BI | Power BI Desktop (PBIP/TMDL + PBIR pages), DAX Studio | Windows (integration PC/VMs) |
 | 7 Cloud | ADF, ADLS Gen2, Azure SQL DB, Snowflake, optional Terraform | any |
@@ -163,11 +164,11 @@ This matches the research PDF's bronze/silver/gold layers: raw files = Bronze, `
 
 | Day | Supply chain lead | Finance lead | Procurement lead |
 |---|---|---|---|
-| D1 | Repo, board, CI skeleton; integration PC installs; Docker SQL Server; `dfgen download` + manifest | Docker SQL Server; profile financial columns | Docker SQL Server; profile the product/category hierarchy; start the requirements update |
-| D2 | Profile fulfillment + demand; merge the profile report (**Phase 0 exit**); `dfgen` skeleton | Finance personas + KPIs; budget rules | Business requirements + scenario doc; procure-to-pay process map; procurement persona + KPIs |
+| D1 | Repo, board, CI skeleton; integration PC installs; Docker SQL Server; `dfgen` skeleton; `dfgen download` + manifest | Docker SQL Server | Docker SQL Server; start the requirements update |
+| D2 | DataCo calibration profile (**Phase 0 exit**); settings, random streams, reference content files | Finance personas + KPIs; budget rules | Business requirements + scenario doc; procure-to-pay process map; procurement persona + KPIs |
 | D3 | Inventory-to-operations + order-to-cash maps; supply-chain and inventory KPIs; make/buy list (with the procurement lead) | Chart of accounts; posting rules; revenue-recognition + AR rules | Supplier profiles, payment terms, three-way-match tolerances; traceability matrix |
 | D4 | All (morning): conceptual + logical model workshop. Afternoon: `sales`/`inv`/`mfg`/`ref` DDL; BOM templates | Afternoon: `fin` DDL; integrate + deploy all ERP DDL (**Phase 2 exit**) | Afternoon: `proc` DDL; finalize configs (**Phase 1 exit**) |
-| D5 | All (morning): bus matrix + conformed dimensions workshop. Afternoon: supply-chain star schemas + source-to-target mapping (STTM); DataCo normalization module | Finance star schemas + STTM | Procure-to-pay star schemas + STTM; integrate warehouse DDL (**Phase 3 exit**); set up Azure VM |
+| D5 | All (morning): bus matrix + conformed dimensions workshop. Afternoon: supply-chain star schemas + source-to-target mapping (STTM); price book and master data | Finance star schemas + STTM | Procure-to-pay star schemas + STTM; integrate warehouse DDL (**Phase 3 exit**); set up Azure VM |
 
 - **End of D3 (all):** KPI dictionary sign-off.
 - **Gate D5:** design is frozen for Phases 0–3. Any later change goes through a pull request plus an ADR.
@@ -176,10 +177,10 @@ This matches the research PDF's bronze/silver/gold layers: raw files = Bronze, `
 
 | Day | Supply chain lead | Finance lead | Procurement lead |
 |---|---|---|---|
-| D6 | Master data (items, locations, capacity, opening stock); demand; inventory ledger | Posting engine for slice A events; set up Azure VM | Suppliers + approved lists; reorder-point POs (buy items + stand-in contract manufacturer) |
-| D7 | Slice A integration: shipments issue stock; `dfgen load`; validation passing (with all); SSIS framework (master, extract, logging) | Finance validation checks (trial balance, subledgers); GL-account and cost-center dimension procedures | Receipts, invoices, payments, planted anomalies; supplier dimension + procure-to-pay fact procedures |
+| D6 | Demand; stock ledger; purchasing; daily stock simulation | Set up Azure VM | Review suppliers, purchasing rules and the stand-in contract manufacturer |
+| D7 | Slice A integration: truth files, slice A extracts, issue log, validation passing; SSIS framework (master, extract, logging) | Cost-center dimension procedures | Review the purchasing extracts; supplier dimension + procure-to-pay fact procedures |
 | D8 | Supply-chain procedures (date, item with SCD2, geography, customer, sales fact, inventory movement + daily snapshot); `dfgen dw build` runner | Slice C: operating expenses by department, AR + customer receipts | Procure-to-pay accumulating snapshot; procurement DQ checks + SSIS packages |
-| D9 | SSIS full run of slice A; deploy to SSISDB; shared model skeleton (with the procurement lead); Supply Chain Performance page | Slice C: budget, cash; GL fact procedure | Procurement Analytics page; procurement KPI tie-outs |
+| D9 | SSIS full run of slice A; deploy to SSISDB; shared model skeleton (with the procurement lead); Supply Chain Performance page | Slice C: budget; operating expense fact procedure | Procurement Analytics page; procurement KPI tie-outs |
 | D10 | Supply Chain tie-outs; SQL Agent job; incremental-load scaffolding | Slice C passing validation and loaded; budget + open-items facts; reconciliation checks; shared semantic model v1 (finance tables, model standards) | Procurement page finished; start Inventory Analytics (DC stock) |
 
 **Gate D10:** slices A + C pass validation and are loaded into the warehouse. Procurement and Supply Chain dashboards are tied out.
@@ -189,7 +190,7 @@ This matches the research PDF's bronze/silver/gold layers: raw files = Bronze, `
 | Day | Supply chain lead | Finance lead | Procurement lead |
 |---|---|---|---|
 | D11 | Slice B: BOM explosion / MRP, production orders, material issues and returns, completions, plant → DC transfers | Financial Performance page; finance SSIS packages | Raw-material POs from MRP; Inventory Analytics page |
-| D12 | Slice B integration: stand-in supplier replaced; full regeneration; determinism check; production fact procedure | Production postings (work-in-progress, scrap) with the supply chain lead; Executive Overview (everyone adds tiles) | Inventory page with raw materials and work-in-progress; row-level security (RLS) roles |
+| D12 | Slice B integration: stand-in supplier replaced; full regeneration; determinism check; production fact procedure | Production cost checks (scrap value) with the supply chain lead; Executive Overview (everyone adds tiles) | Inventory page with raw materials and work-in-progress; row-level security (RLS) roles |
 | D13 | SSIS full rerun of A + B + C; month-by-month incremental demo (at least 3 months) + SCD2 demo; runbook | Full reconciliation suite on final data; Financial page tie-outs | Inventory tie-outs (the supply chain lead reviews); performance pass |
 
 - **D14 (all three):** tie out every KPI on all 5 dashboards for 3 sample months; fix defects; user-acceptance testing against the traceability matrix, led by the procurement lead.
@@ -220,11 +221,11 @@ Each phase has its own file in this folder. The phase file holds the scope, the 
 
 | Phase | Objective | Owner | Days | File |
 |---|---|---|---|---|
-| 0 Setup & DataCo profiling | Working environments, DataCo downloaded with provenance, and a profile that sets the cleansing rules | Supply chain lead | D1–D2 | [PHASE_0_SETUP_AND_PROFILING.md](PHASE_0_SETUP_AND_PROFILING.md) |
+| 0 Setup & DataCo profiling | Working environments, the Python project and `dfgen` skeleton, CI, DataCo downloaded with provenance, and the DataCo calibration profile | Supply chain lead | D1–D2 | [PHASE_0_SETUP_AND_PROFILING.md](PHASE_0_SETUP_AND_PROFILING.md) |
 | 1 Requirements | Business scenario, process maps, a signed-off KPI dictionary and business-rule configs | Procurement lead | D1–D4 | [PHASE_1_REQUIREMENTS.md](PHASE_1_REQUIREMENTS.md) |
 | 2 ERP data model | Conceptual, logical and physical ERP model; `DF_ERP` DDL deployed | Finance lead | D3–D4 | [PHASE_2_ERP_DATA_MODEL.md](PHASE_2_ERP_DATA_MODEL.md) |
 | 3 Dimensional model | Bus matrix, star schemas, SCD policy, source-to-target mapping; `DF_DW` DDL | Procurement lead | D5 | [PHASE_3_DIMENSIONAL_MODEL.md](PHASE_3_DIMENSIONAL_MODEL.md) |
-| 4 Synthetic data generator | `dfgen` generates reconciled synthetic ERP data in slices A → C → B and loads `DF_ERP` | Supply chain lead | D2–D12 | [PHASE_4_SYNTHETIC_DATA_GENERATOR.md](PHASE_4_SYNTHETIC_DATA_GENERATOR.md) |
+| 4 Synthetic data generator | `dfgen` generates the truth dataset and the dirty source extracts for 2010 to 2019 across slices A, C, and B | Supply chain lead | D2–D12 | [PHASE_4_SYNTHETIC_DATA_GENERATOR.md](PHASE_4_SYNTHETIC_DATA_GENERATOR.md) |
 | 5 Warehouse + SSIS ETL | Warehouse procedures, SSIS pipelines and the DQ suite; full and incremental runs pass | Finance lead | D7–D13 | [PHASE_5_DATA_WAREHOUSE_AND_ETL.md](PHASE_5_DATA_WAREHOUSE_AND_ETL.md) |
 | 6 Power BI | Shared semantic model and the five dashboards, every KPI tied out | Finance lead | D9–D15 | [PHASE_6_POWER_BI.md](PHASE_6_POWER_BI.md) |
 | 7 Cloud migration | The same system on ADF + Snowflake, with matching numbers | Supply chain lead | after Phase 6 | [PHASE_7_CLOUD_MIGRATION.md](PHASE_7_CLOUD_MIGRATION.md) |
@@ -273,7 +274,7 @@ These rules apply to all code and SQL in the repo. The phase files refer to them
 |---|---|---|
 | a | Validation and DQ checks | Every check has a severity: INFO, WARNING or CRITICAL. Each run writes a JSON report whose overall result is CONTINUE, ALERT or HALT, and any CRITICAL failure halts. `dfgen validate` and the warehouse DQ suite both work this way. |
 | b | Plausibility checks | Rule-based, IQR and z-score checks flag values outside expected ranges. Rows that fail are quarantined with the reason, never silently dropped. |
-| c | Synthetic data | Every calibration and assumption is recorded in a table with its source and rationale. One root random seed spawns a child seed per module, so one seed reproduces the whole dataset. Every synthetic row carries `source_system = 'SYNTH'`. |
+| c | Synthetic data | Every calibration and assumption is recorded in a table with its source and rationale. One root random seed spawns a child seed per module, so one seed reproduces the whole dataset. Every row carries `source_system` naming the imitated operational system (`OMS`, `PWS`, `ACCT`, or `REF`). |
 | d | Configuration | Settings come from environment variables: `.env` stays out of git, and `.env.example` lists every variable. Settings are validated at startup, and no log or summary prints a secret. |
 | e | Tests | `tests/` mirrors the `src/dfgen/` package layout. A small row-builder helper creates test rows and overrides only the fields a test cares about. |
 | f | CI | Runs only when relevant paths change, cancels superseded runs and caches dependencies. Checks: ruff, pytest with coverage, the determinism check, sqlfluff (T-SQL), and the ERP DDL deploy plus a sample load on a SQL Server service container. |
@@ -296,11 +297,9 @@ DataForge/  (git repo root)
 ├─ snowflake/                 Phase 7
 ├─ bi/powerbi/                PBIP project
 ├─ notebooks/                 profiling, calibration, exploratory analysis
-├─ infra/                     docker-compose.yml (SQL Server 2022); terraform/ later
+├─ infra/                     added later in Phase 7 (cloud)
 ├─ data/                      raw/ and generated/ are gitignored; manifests/ is committed
-├─ .github/workflows/ci.yml   ruff, pytest, determinism check, sqlfluff (tsql),
-│                             ERP DDL + sample load on a SQL Server service container
-└─ pyproject.toml, uv.lock, .env.example
+└─ pyproject.toml, uv.lock
 ```
 
 ## 12. Portfolio evidence per role
@@ -331,7 +330,7 @@ Each member can show their domain end to end, plus the platform pieces they buil
   - `uv run pytest` passes
   - `dfgen validate` reports no CRITICAL failures
   - two runs with the same seed produce identical manifest checksums (checked in CI)
-- **ERP:** DDL deploys from scratch in Docker and on the integration PC; loaded row counts match the manifest.
+- **ERP:** DDL deploys from scratch on SQL Server via SSMS; loaded row counts match the manifest.
 - **Warehouse:** an SSIS full run, then at least 3 month-by-month incremental runs; the `sql/dq` suite passes:
   - trial balance = 0
   - ERP and warehouse counts and totals match
