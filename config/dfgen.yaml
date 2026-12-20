@@ -1,0 +1,132 @@
+# Run settings for dfgen. Simplified to 2010-2019 with no macro events (docs/data/synthetic_data_plan.md v0.3).
+seed: 20100101
+
+profiles:
+  full:
+    start_date: 2010-01-01
+    end_date: 2019-12-31
+    base_lines_per_month: 5000
+  small:
+    start_date: 2010-01-01
+    end_date: 2011-12-31
+    base_lines_per_month: 500
+
+pricing:
+  selling_annual_drift: 0.02
+  cost_annual_drift: 0.025
+  freight_annual_drift: 0.025
+  wage_annual_drift: 0.025
+  expense_annual_drift: 0.02
+  cost_monthly_noise: 0.015
+
+demand:
+  annual_growth: 0.04
+  noise: 0.08
+  item_price_exponent: -0.30 # tuned for 0 thin months and max revenue share under 5 percent
+  bulky_price_threshold: 500.0 # builder call: lines of items above this price get a quarter of the units
+  canceled_share: 0.02
+  fraud_share: 0.01 # share of all orders; drawn from consumer orders only
+  consumer_discount_line_share: 0.40
+  consumer_discount_rate: [0.05, 0.20]
+  volume_discount_rate: [0.05, 0.15]
+  ship_mode_shares:
+    {
+      STANDARD_CLASS: 0.60,
+      SECOND_CLASS: 0.19,
+      FIRST_CLASS: 0.15,
+      SAME_DAY: 0.06,
+    }
+  promised_days:
+    { STANDARD_CLASS: 4, SECOND_CLASS: 2, FIRST_CLASS: 1, SAME_DAY: 0 }
+  segments:
+    CONSUMER:
+      share: 0.60
+      lines_per_order: [1, 3]
+      units_per_line: [1, 2]
+      repeat_probability: 0.68 # builder call, tuned to about 80,000 customers in the full profile
+      payment_days: 0
+      payment_type_shares:
+        { DEBIT: 0.45, PAYMENT: 0.30, TRANSFER: 0.15, CASH: 0.10 }
+    BUSINESS:
+      share: 0.25
+      lines_per_order: [2, 6]
+      units_per_line: [2, 20]
+      repeat_probability: 0.85
+      payment_days: 30
+      payment_type_shares: { TRANSFER: 1.0 }
+    INSTITUTION:
+      share: 0.15
+      lines_per_order: [2, 8]
+      units_per_line: [5, 40]
+      repeat_probability: 0.85
+      payment_days: 30
+      payment_type_shares: { TRANSFER: 1.0 }
+
+fulfilment:
+  backorder_cancel_days: 21
+  clearance_days_of_supply: 120
+  clearance_rate: [0.25, 0.40]
+  rop_history_days: 90
+  safety_stock_days: 14
+  reorder_quantity_days: 90 # builder call: about four stock turns a year, keeps late_share inside 5 to 12 percent
+  opening_stock_days: 45
+  transfer_weekday: 0 # Monday
+  expedite_cost_rate: [0.08, 0.15]
+  expedite_lead_time_factor: 0.75 # builder call
+  handling_days:
+    { STANDARD_CLASS: 1, SECOND_CLASS: 1, FIRST_CLASS: 0, SAME_DAY: 0 }
+  # transit days per distance band: under 500, 500 to 1000, 1000 to 1500, 1500 miles and over
+  transit_days:
+    STANDARD_CLASS: [2, 3, 3, 3]
+    SECOND_CLASS: [1, 1, 1, 1]
+    FIRST_CLASS: [1, 1, 1, 1]
+    SAME_DAY: [0, 0, 0, 0]
+  distance_bands_miles: [0, 500, 1000, 1500]
+  normal_late_share: 0.08
+  late_extra_days: [1, 3]
+  freight_weight_unit_kg: 10.0
+  plant_transfer_days:
+    { DC_WEST: 4, DC_CENTRAL: 3, DC_EAST: 1, DC_SOUTHEAST: 2 }
+
+procurement:
+  split_delivery_share: 0.15
+  split_first_share: [0.5, 0.9]
+  split_gap_days: [5, 25]
+  remainder_cancel_late_days: 30
+  rejection_line_share: 0.15
+  rejection_rate: [0.05, 0.15]
+  late_delay_days: [1, 20]
+  stand_in_supplier_code: SUP-CM01
+  stand_in_cost_share: 0.48
+
+manufacturing:
+  production_days: 3
+  yield_rate: [0.95, 0.99]
+  equipment_issue_share: 0.02
+  equipment_delay_days: [1, 3]
+  target_cost_share: 0.48
+  raw_material_roq_days: 60
+
+finance:
+  customer_late_share: 0.15
+  customer_late_days: [1, 30]
+  supplier_invoice_delay_days: [0, 10]
+  supplier_late_share: 0.10
+  supplier_late_days: [1, 15]
+  invoice_qty_variance_share: 0.03
+  invoice_qty_variance_rate: [0.05, 0.15]
+  invoice_price_variance_share: 0.04
+  invoice_price_variance_rate: [0.02, 0.10]
+  duplicate_supplier_invoice_share: 0.005
+  budget_growth_rate: [0.03, 0.06]
+  expense_noise: 0.05
+  dept_monthly_opex_2010:
+    Procurement: { SALARIES: 22000, RENT: 4000, UTILITIES: 1200, OTHER: 2500 }
+    Warehouse and Inventory:
+      { SALARIES: 48000, RENT: 22000, UTILITIES: 6500, OTHER: 5000 }
+    Manufacturing:
+      { SALARIES: 62000, RENT: 18000, UTILITIES: 9000, OTHER: 6500 }
+    Supply Chain and Logistics:
+      { SALARIES: 26000, RENT: 4500, UTILITIES: 1400, OTHER: 2800 }
+    Sales: { SALARIES: 42000, RENT: 6000, UTILITIES: 1600, OTHER: 5500 }
+    Finance: { SALARIES: 28000, RENT: 4000, UTILITIES: 1200, OTHER: 2500 }

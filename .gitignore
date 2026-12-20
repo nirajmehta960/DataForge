@@ -10,7 +10,7 @@ CLAUDE.local.md
 data/*.csv
 data/raw/
 data/processed/
-data/feature/
+data/feature/*
 !data/feature/.gitkeep
 
 # Python and tools
