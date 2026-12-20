@@ -1,0 +1,6 @@
+reason_code,description,reason_category
+MATERIAL_SHORTAGE,A raw material was not in stock when the work order was due to start,PRODUCTION_DELAY
+EQUIPMENT_ISSUE,A line or machine at the plant was down,PRODUCTION_DELAY
+DAMAGED,Goods arrived damaged,RECEIPT_REJECTION
+WRONG_SPEC,Goods did not match the ordered specification,RECEIPT_REJECTION
+LATE_SHIPMENT,Goods arrived after the agreed window and were refused,RECEIPT_REJECTION

@@ -1,0 +1,27 @@
+{
+  "dataset": "shashwatwork/dataco-smart-supply-chain-for-big-data-analysis",
+  "url": "https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis",
+  "original_url": "https://data.mendeley.com/datasets/8gx2fvg2k6/5",
+  "license": "CC BY 4.0",
+  "retrieved_at": "2026-12-19T00:00:52+00:00",
+  "files": [
+    {
+      "name": "DataCoSupplyChainDataset.csv",
+      "bytes": 95910149,
+      "rows": 180519,
+      "sha256": "fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6"
+    },
+    {
+      "name": "DescriptionDataCoSupplyChain.csv",
+      "bytes": 3444,
+      "rows": 52,
+      "sha256": "9828e34669bd6d77e3b4463364cc44a5d52446b5e246fc258758cfe592566c4b"
+    },
+    {
+      "name": "tokenized_access_logs.csv",
+      "bytes": 95446364,
+      "rows": 469977,
+      "sha256": "7a4372df63a1e87f5add68bc036bb6064db09069998f25a679aec39f1a8d7765"
+    }
+  ]
+}

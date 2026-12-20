@@ -1,0 +1,19 @@
+# Data-quality issues planted in the source extracts (synthetic_data_plan.md section 10).
+# rate is a share of rows; enabled false switches the issue off. Slice A plants the issues marked A.
+DQ01: {enabled: true, rate: 0.005}   # A: duplicate rows
+DQ02: {enabled: true, rate: 0.01}    # A: missing required values
+DQ03: {enabled: true, rate: 0.03}    # A: mixed date formats
+DQ04: {enabled: true, rate: 0.04}    # A: state names instead of codes
+DQ05: {enabled: true, rate: 0.05}    # A: extra spaces and inconsistent capitals
+DQ06: {enabled: true, rate: 1.0}     # A: ZIP codes missing leading zeros
+DQ07: {enabled: true, rate: 1.0}     # C: amounts stored as formatted text
+DQ08: {enabled: true, rate: 0.001}   # A: price typos
+DQ09: {enabled: true, rate: 0.001}   # A: negative quantities
+DQ10: {enabled: true, rate: 0.002}   # A: foreign keys that point to nothing
+DQ11: {enabled: true, rate: 0.005}   # C: stored totals that disagree with the lines
+DQ12: {enabled: true, rate: 0.03}    # A: synonyms for the same code
+DQ13: {enabled: true, rate: 0.002}   # A: impossible dates
+DQ14: {enabled: true, rate: 0.01}    # A: late-arriving rows
+DQ15: {enabled: true, rate: 0.01}    # B: units of measure mixed
+DQ16: {enabled: true, rate: 0.005}   # A: near-duplicate customers
+DQ17: {enabled: true, rate: 0.10}    # A: item names that differ between systems

@@ -1,0 +1,17 @@
+category_name,product_department_name,event_group
+Dumbbells and Kettlebells,Strength Equipment,STRENGTH
+Weight Plates and Barbells,Strength Equipment,STRENGTH
+Benches and Racks,Strength Equipment,STRENGTH
+Cardio Machines,Cardio and Fitness Accessories,CARDIO
+Fitness Accessories,Cardio and Fitness Accessories,ACCESSORIES
+Football,American Team Sports,TEAM_SPORTS
+Baseball and Softball,American Team Sports,TEAM_SPORTS
+Basketball,American Team Sports,TEAM_SPORTS
+Training Shoes,Athletic Footwear and Apparel,SHOES_ACTIVEWEAR
+Cleats,Athletic Footwear and Apparel,CLEATS_JERSEYS
+Activewear,Athletic Footwear and Apparel,SHOES_ACTIVEWEAR
+Team Jerseys,Athletic Footwear and Apparel,CLEATS_JERSEYS
+METALS,RAW_MATERIALS,RAW
+POLYMERS,RAW_MATERIALS,RAW
+COMPONENTS,RAW_MATERIALS,RAW
+PACKAGING,RAW_MATERIALS,RAW
