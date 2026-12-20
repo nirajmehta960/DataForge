@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1382" viewBox="0 0 1700 1382" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="one" viewBox="0 0 10 20" refX="9" refY="10" markerWidth="10" markerHeight="20" orient="auto"><path d="M3 3 V17 M7 3 V17" stroke="#8C8C8C" stroke-width="1.4" fill="none"/></marker><marker id="many" viewBox="0 0 12 20" refX="2" refY="10" markerWidth="12" markerHeight="20" orient="auto"><path d="M11 3 L2 10 L11 17 M2 10 H11" stroke="#8C8C8C" stroke-width="1.2" fill="none"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="60" y="52" font-size="24" font-weight="700" fill="#1F3864">Finance</text>
+<text x="60" y="78" font-size="12.5" fill="#595959">Budget against actual by department and month, and payables and receivables aged at each month end. No general ledger: the ledger extension is on the</text>
+<text x="60" y="94" font-size="12.5" fill="#595959">next page.</text>
+<rect x="760" y="120.0" width="340" height="198" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.3"/>
+<path d="M760 152.0 V127.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V152.0 Z" fill="#0E8088"/>
+<text x="770" y="141.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_operating_expense</text>
+<text x="770" y="167.0" font-size="9" fill="#4B5563">Transaction fact - One row per operating expense.</text>
+<text x="770" y="182.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">operating_expense_key</text>
+<text x="1090" y="182.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="190.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="204.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">expense_date_key</text>
+<text x="1090" y="204.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="226.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">department_key</text>
+<text x="1090" y="226.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="234.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="248.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">expense_category_key</text>
+<text x="1090" y="248.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="270.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">expense_amount</text>
+<rect x="761" y="278.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="292.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">expense_count</text>
+<rect x="760" y="364.0" width="340" height="176" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.3"/>
+<path d="M760 396.0 V371.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V396.0 Z" fill="#0E8088"/>
+<text x="770" y="385.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_budget</text>
+<text x="770" y="411.0" font-size="9" fill="#4B5563">Periodic snapshot fact - One row per department, month and...</text>
+<text x="770" y="426.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">budget_key</text>
+<text x="1090" y="426.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="434.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="448.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">budget_month_date_key</text>
+<text x="1090" y="448.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="470.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">department_key</text>
+<text x="1090" y="470.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="478.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="492.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">budget_type_key</text>
+<text x="1090" y="492.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="514.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">budget_amount</text>
+<rect x="760" y="586.0" width="340" height="352" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.3"/>
+<path d="M760 618.0 V593.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V618.0 Z" fill="#0E8088"/>
+<text x="770" y="607.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_open_item_monthly</text>
+<text x="770" y="633.0" font-size="9" fill="#4B5563">Periodic snapshot fact - One row per open payable or recei...</text>
+<text x="770" y="648.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">open_item_key</text>
+<text x="1090" y="648.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="656.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="670.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">month_end_date_key</text>
+<text x="1090" y="670.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="692.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">due_date_key</text>
+<text x="1090" y="692.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="700.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="714.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">supplier_key</text>
+<text x="1090" y="714.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="736.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">customer_key</text>
+<text x="1090" y="736.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="744.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="758.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">open_item_profile_key</text>
+<text x="1090" y="758.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="780.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">document_number</text>
+<rect x="761" y="788.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="802.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">original_amount</text>
+<text x="770" y="824.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">settled_amount</text>
+<rect x="761" y="832.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="846.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">open_amount</text>
+<text x="770" y="868.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">days_outstanding</text>
+<rect x="761" y="876.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="890.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">days_past_due</text>
+<text x="770" y="912.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">open_item_count</text>
+<rect x="760" y="984.0" width="340" height="308" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.3"/>
+<path d="M760 1016.0 V991.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V1016.0 Z" fill="#0E8088"/>
+<text x="770" y="1005.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_supplier_payment</text>
+<text x="770" y="1031.0" font-size="9" fill="#4B5563">Transaction fact - One row per supplier payment. One payme...</text>
+<text x="770" y="1046.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">supplier_payment_key</text>
+<text x="1090" y="1046.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="1054.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1068.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">payment_date_key</text>
+<text x="1090" y="1068.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="1090.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">invoice_date_key</text>
+<text x="1090" y="1090.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="1098.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1112.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">due_date_key</text>
+<text x="1090" y="1112.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="1134.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">supplier_key</text>
+<text x="1090" y="1134.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="1142.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1156.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">supplier_invoice_number</text>
+<text x="770" y="1178.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">payment_amount</text>
+<rect x="761" y="1186.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1200.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">days_to_pay</text>
+<text x="770" y="1222.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">days_past_due</text>
+<rect x="761" y="1230.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1244.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_late_payment</text>
+<text x="770" y="1266.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">payment_count</text>
+<rect x="120" y="263.0" width="300" height="286" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 295.0 V270.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V295.0 Z" fill="#6C8EBF"/>
+<text x="130" y="284.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_date</text>
+<text x="130" y="310.0" font-size="9" fill="#4B5563">One row per calendar day, 2014-01-01 to 2019-12-31.</text>
+<text x="130" y="325.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">date_key</text>
+<text x="410" y="325.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="333.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="347.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">full_date</text>
+<text x="130" y="369.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">day_of_month</text>
+<rect x="121" y="377.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="391.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">day_name</text>
+<text x="130" y="413.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">day_of_week</text>
+<rect x="121" y="421.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="435.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">week_of_year</text>
+<text x="130" y="457.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">month_number</text>
+<rect x="121" y="465.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="479.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">month_name</text>
+<text x="130" y="501.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">month_abbrev</text>
+<rect x="121" y="509.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="523.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">+ 10 more attributes</text>
+<rect x="120" y="595.0" width="300" height="154" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 627.0 V602.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V627.0 Z" fill="#6C8EBF"/>
+<text x="130" y="616.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_department</text>
+<text x="130" y="642.0" font-size="9" fill="#4B5563">One row per company department (six rows).</text>
+<text x="130" y="657.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">department_key</text>
+<text x="410" y="657.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="665.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="679.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">department_id</text>
+<text x="130" y="701.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">department_name</text>
+<rect x="121" y="709.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="723.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">department_short_name</text>
+<rect x="120" y="795.0" width="300" height="154" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 827.0 V802.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V827.0 Z" fill="#6C8EBF"/>
+<text x="130" y="816.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_expense_category</text>
+<text x="130" y="842.0" font-size="9" fill="#4B5563">One row per operating expense category (four rows).</text>
+<text x="130" y="857.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">expense_category_key</text>
+<text x="410" y="857.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="865.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="879.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">expense_category_code</text>
+<text x="130" y="901.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">expense_category_name</text>
+<rect x="121" y="909.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="923.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_fixed_cost</text>
+<rect x="120" y="995.0" width="300" height="154" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 1027.0 V1002.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V1027.0 Z" fill="#6C8EBF"/>
+<text x="130" y="1016.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_budget_type</text>
+<text x="130" y="1042.0" font-size="9" fill="#4B5563">One row per budget type (two rows).</text>
+<text x="130" y="1057.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">budget_type_key</text>
+<text x="410" y="1057.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="1065.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1079.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">budget_type_code</text>
+<text x="130" y="1101.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">budget_type_name</text>
+<rect x="121" y="1109.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1123.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">compared_against</text>
+<rect x="1280" y="286.0" width="300" height="176" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M1280 318.0 V293.0 a7 7 0 0 1 7 -7 H1573 a7 7 0 0 1 7 7 V318.0 Z" fill="#6C8EBF"/>
+<text x="1290" y="307.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_open_item_profile</text>
+<text x="1290" y="333.0" font-size="9" fill="#4B5563">One row per combination of open item class and ageing buck...</text>
+<text x="1290" y="348.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">open_item_profile_key</text>
+<text x="1570" y="348.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="1281" y="356.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="370.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">item_class</text>
+<text x="1290" y="392.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">ageing_bucket</text>
+<rect x="1281" y="400.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="414.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">ageing_bucket_sort</text>
+<text x="1290" y="436.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_overdue</text>
+<rect x="1280" y="508.0" width="300" height="286" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M1280 540.0 V515.0 a7 7 0 0 1 7 -7 H1573 a7 7 0 0 1 7 7 V540.0 Z" fill="#6C8EBF"/>
+<text x="1290" y="529.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_supplier</text>
+<text x="1290" y="555.0" font-size="9" fill="#4B5563">One row per supplier per version of its SCD2 attributes.</text>
+<text x="1290" y="570.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">supplier_key</text>
+<text x="1570" y="570.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="1281" y="578.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="592.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">supplier_id</text>
+<text x="1290" y="614.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">supplier_code</text>
+<rect x="1281" y="622.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="636.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">supplier_name</text>
+<text x="1290" y="658.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">classification</text>
+<rect x="1281" y="666.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="680.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">country_code</text>
+<text x="1290" y="702.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_domestic</text>
+<rect x="1281" y="710.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="724.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">payment_terms_days</text>
+<text x="1290" y="746.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">payment_terms_band</text>
+<rect x="1281" y="754.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="768.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">+ 5 more attributes</text>
+<rect x="1280" y="840.0" width="300" height="286" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M1280 872.0 V847.0 a7 7 0 0 1 7 -7 H1573 a7 7 0 0 1 7 7 V872.0 Z" fill="#6C8EBF"/>
+<text x="1290" y="861.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_customer</text>
+<text x="1290" y="887.0" font-size="9" fill="#4B5563">One row per customer.</text>
+<text x="1290" y="902.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">customer_key</text>
+<text x="1570" y="902.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="1281" y="910.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="924.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">customer_id</text>
+<text x="1290" y="946.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">customer_code</text>
+<rect x="1281" y="954.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="968.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">segment</text>
+<text x="1290" y="990.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">city</text>
+<rect x="1281" y="998.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1012.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_code</text>
+<text x="1290" y="1034.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_name</text>
+<rect x="1281" y="1042.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1056.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">region</text>
+<text x="1290" y="1078.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">postal_code</text>
+<rect x="1281" y="1086.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1100.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">+ 1 more attributes</text>
+<path d="M760 219.0 H590.0 V406.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 219.0 H590.0 V672.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 219.0 H590.0 V872.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 452.0 H590.0 V406.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 452.0 H590.0 V672.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 452.0 H590.0 V1072.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 762.0 H590.0 V406.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<text x="594.0" y="584.0" font-size="9" fill="#595959">2 roles</text>
+<path d="M1100 762.0 H1190.0 V651.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M1100 762.0 H1190.0 V983.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M1100 762.0 H1190.0 V374.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 1138.0 H590.0 V406.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<text x="594.0" y="772.0" font-size="9" fill="#595959">3 roles</text>
+<path d="M1100 1138.0 H1190.0 V651.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+</svg>

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1262" height="1186" viewBox="0 0 1262 1186" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="one" viewBox="0 0 10 20" refX="9" refY="10" markerWidth="10" markerHeight="20" orient="auto"><path d="M3 3 V17 M7 3 V17" stroke="#8C8C8C" stroke-width="1.4" fill="none"/></marker><marker id="many" viewBox="0 0 12 20" refX="2" refY="10" markerWidth="12" markerHeight="20" orient="auto"><path d="M11 3 L2 10 L11 17 M2 10 H11" stroke="#8C8C8C" stroke-width="1.2" fill="none"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="60" y="52" font-size="24" font-weight="700" fill="#1F3864">DF_DW star schema: overview</text>
+<text x="60" y="78" font-size="12.5" fill="#595959">18 fact tables across four business processes, all described by one set of 16 conformed dimensions. Each process page shows the joins in full.</text>
+<text x="60" y="149" font-size="14.5" font-weight="700" fill="#82B366">Procure-to-Pay  (slice A)</text>
+<line x1="60" y1="156" x2="1202" y2="156" stroke="#82B366" stroke-width="1"/>
+<rect x="60" y="168" width="272" height="62" rx="7" fill="#D5E8D4" stroke="#82B366" stroke-width="1.2"/>
+<text x="72" y="191" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_purchase_order</text>
+<text x="72" y="209" font-size="9.5" fill="#595959">Transaction - One row per purchase order hea...</text>
+<rect x="350" y="168" width="272" height="62" rx="7" fill="#D5E8D4" stroke="#82B366" stroke-width="1.2"/>
+<text x="362" y="191" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_purchase_order_line</text>
+<text x="362" y="209" font-size="9.5" fill="#595959">Transaction - One row per item on a purchase...</text>
+<rect x="640" y="168" width="272" height="62" rx="7" fill="#D5E8D4" stroke="#82B366" stroke-width="1.2"/>
+<text x="652" y="191" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_goods_receipt_line</text>
+<text x="652" y="209" font-size="9.5" fill="#595959">Transaction - One row per purchase order lin...</text>
+<rect x="930" y="168" width="272" height="62" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.2"/>
+<text x="942" y="191" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_supplier_invoice_line</text>
+<text x="942" y="209" font-size="9.5" fill="#595959">Transaction - One row per purchase order lin...</text>
+<rect x="60" y="248" width="272" height="62" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.2"/>
+<text x="72" y="271" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_supplier_payment</text>
+<text x="72" y="289" font-size="9.5" fill="#595959">Transaction - One row per supplier payment. ...</text>
+<rect x="350" y="248" width="272" height="62" rx="7" fill="#D5E8D4" stroke="#82B366" stroke-width="1.2"/>
+<text x="362" y="271" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_procure_to_pay</text>
+<text x="362" y="289" font-size="9.5" fill="#595959">Accumulating snapshot - One row per purchase...</text>
+<text x="60" y="373" font-size="14.5" font-weight="700" fill="#BF9000">Inventory and Manufacturing  (slices A, B)</text>
+<line x1="60" y1="380" x2="1202" y2="380" stroke="#D6B656" stroke-width="1"/>
+<rect x="60" y="392" width="272" height="62" rx="7" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.2"/>
+<text x="72" y="415" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_inventory_movement</text>
+<text x="72" y="433" font-size="9.5" fill="#595959">Transaction - One row per stock movement: on...</text>
+<rect x="350" y="392" width="272" height="62" rx="7" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.2"/>
+<text x="362" y="415" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_inventory_daily</text>
+<text x="362" y="433" font-size="9.5" fill="#595959">Periodic snapshot - One row per item, site a...</text>
+<rect x="640" y="392" width="272" height="62" rx="7" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.2"/>
+<text x="652" y="415" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_stock_transfer</text>
+<text x="652" y="433" font-size="9.5" fill="#595959">Transaction - One row per item moved in one ...</text>
+<rect x="930" y="392" width="272" height="62" rx="7" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.2"/>
+<text x="942" y="415" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_production_order</text>
+<text x="942" y="433" font-size="9.5" fill="#595959">Accumulating snapshot - One row per producti...</text>
+<rect x="60" y="472" width="272" height="62" rx="7" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.2"/>
+<text x="72" y="495" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_production_issue</text>
+<text x="72" y="513" font-size="9.5" fill="#595959">Transaction - One row per raw material issue...</text>
+<text x="60" y="597" font-size="14.5" font-weight="700" fill="#9673A6">Order-to-Cash  (slices A, C)</text>
+<line x1="60" y1="604" x2="1202" y2="604" stroke="#9673A6" stroke-width="1"/>
+<rect x="60" y="616" width="272" height="62" rx="7" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.2"/>
+<text x="72" y="639" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_sales_order_line</text>
+<text x="72" y="657" font-size="9.5" fill="#595959">Transaction - One row per product on a custo...</text>
+<rect x="350" y="616" width="272" height="62" rx="7" fill="#F8CECC" stroke="#B85450" stroke-width="1.2"/>
+<text x="362" y="639" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_shipment</text>
+<text x="362" y="657" font-size="9.5" fill="#595959">Transaction - One row per shipped customer o...</text>
+<rect x="640" y="616" width="272" height="62" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.2"/>
+<text x="652" y="639" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_customer_invoice</text>
+<text x="652" y="657" font-size="9.5" fill="#595959">Transaction - One row per customer invoice, ...</text>
+<rect x="930" y="616" width="272" height="62" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.2"/>
+<text x="942" y="639" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_customer_receipt</text>
+<text x="942" y="657" font-size="9.5" fill="#595959">Transaction - One row per payment received f...</text>
+<text x="60" y="741" font-size="14.5" font-weight="700" fill="#0E8088">Finance  (slice C)</text>
+<line x1="60" y1="748" x2="1202" y2="748" stroke="#0E8088" stroke-width="1"/>
+<rect x="60" y="760" width="272" height="62" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.2"/>
+<text x="72" y="783" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_operating_expense</text>
+<text x="72" y="801" font-size="9.5" fill="#595959">Transaction - One row per operating expense.</text>
+<rect x="350" y="760" width="272" height="62" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.2"/>
+<text x="362" y="783" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_budget</text>
+<text x="362" y="801" font-size="9.5" fill="#595959">Periodic snapshot - One row per department, ...</text>
+<rect x="640" y="760" width="272" height="62" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.2"/>
+<text x="652" y="783" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">fact_open_item_monthly</text>
+<text x="652" y="801" font-size="9.5" fill="#595959">Periodic snapshot - One row per open payable...</text>
+<text x="60" y="895" font-size="14.5" font-weight="700" fill="#6C8EBF">Conformed dimensions  (shared by every process above)</text>
+<line x1="60" y1="902" x2="1202" y2="902" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="60" y="914" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="72" y="937" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_date</text>
+<text x="72" y="955" font-size="9.5" fill="#595959">Static (generated once)</text>
+<rect x="350" y="914" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="362" y="937" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_item</text>
+<text x="362" y="955" font-size="9.5" fill="#595959">SCD2 on category_name, product_department_na...</text>
+<rect x="640" y="914" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="652" y="937" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_supplier</text>
+<text x="652" y="955" font-size="9.5" fill="#595959">SCD2 on classification and payment_terms_days</text>
+<rect x="930" y="914" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="942" y="937" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_customer</text>
+<text x="942" y="955" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="60" y="972" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="72" y="995" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_location</text>
+<text x="72" y="1013" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="350" y="972" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="362" y="995" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_geography</text>
+<text x="362" y="1013" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="640" y="972" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="652" y="995" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_department</text>
+<text x="652" y="1013" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="930" y="972" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="942" y="995" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_ship_mode</text>
+<text x="942" y="1013" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="60" y="1030" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="72" y="1053" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_movement_type</text>
+<text x="72" y="1071" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="350" y="1030" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="362" y="1053" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_reason_code</text>
+<text x="362" y="1071" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="640" y="1030" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="652" y="1053" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_order_profile</text>
+<text x="652" y="1071" font-size="9.5" fill="#595959">Static (all combinations generated once)</text>
+<rect x="930" y="1030" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="942" y="1053" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_purchase_profile</text>
+<text x="942" y="1071" font-size="9.5" fill="#595959">Static (all combinations generated once)</text>
+<rect x="60" y="1088" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="72" y="1111" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_match_status</text>
+<text x="72" y="1129" font-size="9.5" fill="#595959">Static (generated once)</text>
+<rect x="350" y="1088" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="362" y="1111" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_expense_category</text>
+<text x="362" y="1129" font-size="9.5" fill="#595959">SCD1 (overwrite)</text>
+<rect x="640" y="1088" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="652" y="1111" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_budget_type</text>
+<text x="652" y="1129" font-size="9.5" fill="#595959">Static (generated once)</text>
+<rect x="930" y="1088" width="272" height="46" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.2"/>
+<text x="942" y="1111" font-size="12.5" font-weight="700" fill="#1F2937" font-family="Consolas, monospace">dim_open_item_profile</text>
+<text x="942" y="1129" font-size="9.5" fill="#595959">Static (all combinations generated once)</text>
+</svg>
