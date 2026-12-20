@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1976" viewBox="0 0 1700 1976" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="one" viewBox="0 0 10 20" refX="9" refY="10" markerWidth="10" markerHeight="20" orient="auto"><path d="M3 3 V17 M7 3 V17" stroke="#8C8C8C" stroke-width="1.4" fill="none"/></marker><marker id="many" viewBox="0 0 12 20" refX="2" refY="10" markerWidth="12" markerHeight="20" orient="auto"><path d="M11 3 L2 10 L11 17 M2 10 H11" stroke="#8C8C8C" stroke-width="1.2" fill="none"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="60" y="52" font-size="24" font-weight="700" fill="#1F3864">Order-to-Cash</text>
+<text x="60" y="78" font-size="12.5" fill="#595959">Revenue and cost of goods sold sit at order-line grain; freight and delivery days sit at shipment grain. They are not mixed.</text>
+<rect x="760" y="120.0" width="340" height="484" rx="7" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.3"/>
+<path d="M760 152.0 V127.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V152.0 Z" fill="#9673A6"/>
+<text x="770" y="141.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_sales_order_line</text>
+<text x="770" y="167.0" font-size="9" fill="#4B5563">Transaction fact - One row per product on a customer order.</text>
+<text x="770" y="182.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">sales_order_line_key</text>
+<text x="1090" y="182.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="190.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="204.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">order_date_key</text>
+<text x="1090" y="204.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="226.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_date_key</text>
+<text x="1090" y="226.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="234.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="248.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">item_key</text>
+<text x="1090" y="248.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="270.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">customer_key</text>
+<text x="1090" y="270.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="278.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="292.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_to_geography_key</text>
+<text x="1090" y="292.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="314.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_from_location_key</text>
+<text x="1090" y="314.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="322.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="336.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">order_profile_key</text>
+<text x="1090" y="336.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="358.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">order_number</text>
+<rect x="761" y="366.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="380.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">order_line_id</text>
+<text x="770" y="402.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">ordered_quantity</text>
+<rect x="761" y="410.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="424.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">unit_price</text>
+<text x="770" y="446.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">gross_amount</text>
+<rect x="761" y="454.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="468.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">discount_amount</text>
+<text x="770" y="490.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">net_amount</text>
+<rect x="761" y="498.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="512.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">cogs_amount</text>
+<text x="770" y="534.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">gross_profit_amount</text>
+<rect x="761" y="542.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="556.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_revenue_recognised</text>
+<text x="770" y="578.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">order_line_count</text>
+<rect x="760" y="650.0" width="340" height="528" rx="7" fill="#F8CECC" stroke="#B85450" stroke-width="1.3"/>
+<path d="M760 682.0 V657.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V682.0 Z" fill="#B85450"/>
+<text x="770" y="671.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_shipment</text>
+<text x="770" y="697.0" font-size="9" fill="#4B5563">Transaction fact - One row per shipped customer order. An ...</text>
+<text x="770" y="712.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">shipment_key</text>
+<text x="1090" y="712.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="720.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="734.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_date_key</text>
+<text x="1090" y="734.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="756.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">order_date_key</text>
+<text x="1090" y="756.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="764.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="778.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">delivery_date_key</text>
+<text x="1090" y="778.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="800.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">customer_key</text>
+<text x="1090" y="800.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="808.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="822.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_to_geography_key</text>
+<text x="1090" y="822.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="844.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_from_location_key</text>
+<text x="1090" y="844.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="852.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="866.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_mode_key</text>
+<text x="1090" y="866.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="888.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">order_profile_key</text>
+<text x="1090" y="888.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="896.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="910.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">order_number</text>
+<text x="770" y="932.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">shipped_line_count</text>
+<rect x="761" y="940.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="954.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">shipped_quantity</text>
+<text x="770" y="976.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">order_net_amount</text>
+<rect x="761" y="984.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="998.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">freight_cost</text>
+<text x="770" y="1020.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">scheduled_ship_days</text>
+<rect x="761" y="1028.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1042.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">actual_ship_days</text>
+<text x="770" y="1064.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">ship_days_variance</text>
+<rect x="761" y="1072.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1086.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_on_time</text>
+<text x="770" y="1108.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_late</text>
+<rect x="761" y="1116.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1130.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_fulfilled</text>
+<text x="770" y="1152.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">shipment_count</text>
+<rect x="760" y="1224.0" width="340" height="286" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.3"/>
+<path d="M760 1256.0 V1231.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V1256.0 Z" fill="#0E8088"/>
+<text x="770" y="1245.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_customer_invoice</text>
+<text x="770" y="1271.0" font-size="9" fill="#4B5563">Transaction fact - One row per customer invoice, which is ...</text>
+<text x="770" y="1286.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">customer_invoice_key</text>
+<text x="1090" y="1286.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="1294.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1308.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">invoice_date_key</text>
+<text x="1090" y="1308.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="1330.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">due_date_key</text>
+<text x="1090" y="1330.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="1338.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1352.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">customer_key</text>
+<text x="1090" y="1352.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="1374.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_to_geography_key</text>
+<text x="1090" y="1374.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="1382.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1396.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">invoice_number</text>
+<text x="770" y="1418.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">order_number</text>
+<rect x="761" y="1426.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1440.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">invoice_amount</text>
+<text x="770" y="1462.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">payment_terms_days</text>
+<rect x="761" y="1470.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1484.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">invoice_count</text>
+<rect x="760" y="1556.0" width="340" height="330" rx="7" fill="#B0E3E6" stroke="#0E8088" stroke-width="1.3"/>
+<path d="M760 1588.0 V1563.0 a7 7 0 0 1 7 -7 H1093 a7 7 0 0 1 7 7 V1588.0 Z" fill="#0E8088"/>
+<text x="770" y="1577.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">fact_customer_receipt</text>
+<text x="770" y="1603.0" font-size="9" fill="#4B5563">Transaction fact - One row per payment received from a cus...</text>
+<text x="770" y="1618.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">customer_receipt_key</text>
+<text x="1090" y="1618.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="761" y="1626.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1640.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">receipt_date_key</text>
+<text x="1090" y="1640.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="1662.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">invoice_date_key</text>
+<text x="1090" y="1662.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="1670.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1684.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">due_date_key</text>
+<text x="1090" y="1684.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="1706.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">customer_key</text>
+<text x="1090" y="1706.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<rect x="761" y="1714.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1728.0" font-size="10.5" font-weight="400" fill="#1F3864" font-style="italic" font-family="Consolas, monospace">ship_to_geography_key</text>
+<text x="1090" y="1728.0" font-size="8" fill="#7F7F7F" text-anchor="end">FK</text>
+<text x="770" y="1750.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">invoice_number</text>
+<rect x="761" y="1758.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1772.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">receipt_amount</text>
+<text x="770" y="1794.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">days_to_receive</text>
+<rect x="761" y="1802.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1816.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">days_past_due</text>
+<text x="770" y="1838.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_late_receipt</text>
+<rect x="761" y="1846.0" width="338" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="770" y="1860.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">receipt_count</text>
+<rect x="120" y="395.0" width="300" height="286" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 427.0 V402.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V427.0 Z" fill="#6C8EBF"/>
+<text x="130" y="416.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_date</text>
+<text x="130" y="442.0" font-size="9" fill="#4B5563">One row per calendar day, 2014-01-01 to 2019-12-31.</text>
+<text x="130" y="457.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">date_key</text>
+<text x="410" y="457.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="465.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="479.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">full_date</text>
+<text x="130" y="501.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">day_of_month</text>
+<rect x="121" y="509.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="523.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">day_name</text>
+<text x="130" y="545.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">day_of_week</text>
+<rect x="121" y="553.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="567.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">week_of_year</text>
+<text x="130" y="589.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">month_number</text>
+<rect x="121" y="597.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="611.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">month_name</text>
+<text x="130" y="633.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">month_abbrev</text>
+<rect x="121" y="641.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="655.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">+ 10 more attributes</text>
+<rect x="120" y="727.0" width="300" height="286" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 759.0 V734.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V759.0 Z" fill="#6C8EBF"/>
+<text x="130" y="748.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_customer</text>
+<text x="130" y="774.0" font-size="9" fill="#4B5563">One row per customer.</text>
+<text x="130" y="789.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">customer_key</text>
+<text x="410" y="789.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="797.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="811.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">customer_id</text>
+<text x="130" y="833.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">customer_code</text>
+<rect x="121" y="841.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="855.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">segment</text>
+<text x="130" y="877.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">city</text>
+<rect x="121" y="885.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="899.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_code</text>
+<text x="130" y="921.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_name</text>
+<rect x="121" y="929.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="943.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">region</text>
+<text x="130" y="965.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">postal_code</text>
+<rect x="121" y="973.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="987.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">+ 1 more attributes</text>
+<rect x="120" y="1059.0" width="300" height="286" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 1091.0 V1066.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V1091.0 Z" fill="#6C8EBF"/>
+<text x="130" y="1080.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_item</text>
+<text x="130" y="1106.0" font-size="9" fill="#4B5563">One row per item per version of its SCD2 attributes.</text>
+<text x="130" y="1121.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">item_key</text>
+<text x="410" y="1121.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="1129.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1143.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">item_id</text>
+<text x="130" y="1165.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">item_code</text>
+<rect x="121" y="1173.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1187.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">item_name</text>
+<text x="130" y="1209.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">category_name</text>
+<rect x="121" y="1217.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1231.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">product_department_name</text>
+<text x="130" y="1253.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">item_type</text>
+<rect x="121" y="1261.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1275.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">make_buy_flag</text>
+<text x="130" y="1297.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">unit_of_measure</text>
+<rect x="121" y="1305.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1319.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">+ 6 more attributes</text>
+<rect x="120" y="1391.0" width="300" height="220" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M120 1423.0 V1398.0 a7 7 0 0 1 7 -7 H413 a7 7 0 0 1 7 7 V1423.0 Z" fill="#6C8EBF"/>
+<text x="130" y="1412.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_geography</text>
+<text x="130" y="1438.0" font-size="9" fill="#4B5563">One row per US state.</text>
+<text x="130" y="1453.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">geography_key</text>
+<text x="410" y="1453.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="121" y="1461.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1475.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_code</text>
+<text x="130" y="1497.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_name</text>
+<rect x="121" y="1505.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1519.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">region</text>
+<text x="130" y="1541.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">serving_location_code</text>
+<rect x="121" y="1549.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="130" y="1563.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">distance_miles</text>
+<text x="130" y="1585.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">freight_distance_band</text>
+<rect x="1280" y="627.0" width="300" height="242" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M1280 659.0 V634.0 a7 7 0 0 1 7 -7 H1573 a7 7 0 0 1 7 7 V659.0 Z" fill="#6C8EBF"/>
+<text x="1290" y="648.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_location</text>
+<text x="1290" y="674.0" font-size="9" fill="#4B5563">One row per company site.</text>
+<text x="1290" y="689.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">location_key</text>
+<text x="1570" y="689.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="1281" y="697.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="711.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">location_id</text>
+<text x="1290" y="733.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">location_code</text>
+<rect x="1281" y="741.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="755.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">location_name</text>
+<text x="1290" y="777.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">location_type</text>
+<rect x="1281" y="785.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="799.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_code</text>
+<text x="1290" y="821.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">state_name</text>
+<rect x="1281" y="829.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="843.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">region</text>
+<rect x="1280" y="915.0" width="300" height="176" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M1280 947.0 V922.0 a7 7 0 0 1 7 -7 H1573 a7 7 0 0 1 7 7 V947.0 Z" fill="#6C8EBF"/>
+<text x="1290" y="936.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_ship_mode</text>
+<text x="1290" y="962.0" font-size="9" fill="#4B5563">One row per shipping service (four rows).</text>
+<text x="1290" y="977.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">ship_mode_key</text>
+<text x="1570" y="977.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="1281" y="985.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="999.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">ship_mode_code</text>
+<text x="1290" y="1021.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">ship_mode_name</text>
+<rect x="1281" y="1029.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1043.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">service_speed_rank</text>
+<text x="1290" y="1065.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_premium_service</text>
+<rect x="1280" y="1137.0" width="300" height="242" rx="7" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<path d="M1280 1169.0 V1144.0 a7 7 0 0 1 7 -7 H1573 a7 7 0 0 1 7 7 V1169.0 Z" fill="#6C8EBF"/>
+<text x="1290" y="1158.0" font-size="13" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">dim_order_profile</text>
+<text x="1290" y="1184.0" font-size="9" fill="#4B5563">One row per combination of order status, payment type and ...</text>
+<text x="1290" y="1199.0" font-size="10.5" font-weight="700" fill="#1F3864" font-family="Consolas, monospace">order_profile_key</text>
+<text x="1570" y="1199.0" font-size="8" fill="#7F7F7F" text-anchor="end">PK</text>
+<rect x="1281" y="1207.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1221.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">order_status</text>
+<text x="1290" y="1243.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">payment_type</text>
+<rect x="1281" y="1251.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1265.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">delivery_status</text>
+<text x="1290" y="1287.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_revenue_recognised</text>
+<rect x="1281" y="1295.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1309.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_fulfilled</text>
+<text x="1290" y="1331.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_cancelled</text>
+<rect x="1281" y="1339.0" width="298" height="22" fill="#FFFFFF" fill-opacity="0.45"/>
+<text x="1290" y="1353.0" font-size="10.5" font-weight="400" fill="#1F2937" font-family="Consolas, monospace">is_delivered_on_time</text>
+<path d="M760 362.0 H590.0 V538.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<text x="594.0" y="450.0" font-size="9" fill="#595959">2 roles</text>
+<path d="M760 362.0 H590.0 V1202.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 362.0 H590.0 V870.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 362.0 H590.0 V1501.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M1100 362.0 H1190.0 V748.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M1100 362.0 H1190.0 V1258.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 914.0 H590.0 V538.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<text x="594.0" y="726.0" font-size="9" fill="#595959">3 roles</text>
+<path d="M760 914.0 H590.0 V870.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 914.0 H590.0 V1501.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M1100 914.0 H1190.0 V748.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M1100 914.0 H1190.0 V1003.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M1100 914.0 H1190.0 V1258.0 H1280" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 1367.0 H590.0 V538.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<text x="594.0" y="952.5" font-size="9" fill="#595959">2 roles</text>
+<path d="M760 1367.0 H590.0 V870.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 1367.0 H590.0 V1501.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 1721.0 H590.0 V538.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<text x="594.0" y="1129.5" font-size="9" fill="#595959">3 roles</text>
+<path d="M760 1721.0 H590.0 V870.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+<path d="M760 1721.0 H590.0 V1501.0 H420" fill="none" stroke="#8C8C8C" stroke-width="1.1" marker-start="url(#many)" marker-end="url(#one)"/>
+</svg>
