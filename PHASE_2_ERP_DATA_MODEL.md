@@ -2,7 +2,7 @@
 
 | Status | Owner | Days | Depends on |
 |---|---|---|---|
-| Not started | Finance lead | D3–D4 | Phase 1 process maps and KPI dictionary; Phase 0 cleansing rules |
+| Logical model v0.2 verified and physical `sql/erp/` DDL scripts written for SSMS (2026-12-19); pending deployment on Windows SQL Server 2022 | Finance lead | D3–D4 | Phase 1 process maps and source mapping |
 
 Part of the [project plan](PROJECT_PLAN.md).
 
