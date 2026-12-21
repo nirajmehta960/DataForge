@@ -9,8 +9,9 @@
 | # | Document | Purpose | Status |
 |---|---|---|---|
 | a | [PROJECT_PLAN.md](../PROJECT_PLAN.md) | Overall project roadmap, roles, architecture, and phase list | Active |
-| b | [phases_0_to_4_plan.md](phases_0_to_4_plan.md) | Consolidated plan, verified dataset counts, and gate checklist for Phases 0 to 4 | Active |
-| c | [README.md](../README.md) | Repository overview, `data/` layout, and common commands | Active |
+| b | [phases_1_to_6_implementation_plan.md](phases_1_to_6_implementation_plan.md) | Master execution plan for Phases 1 to 6 (SQL Server 2022, `DF_DW`, Power BI Desktop) | Active |
+| c | [phases_0_to_4_plan.md](phases_0_to_4_plan.md) | Consolidated status, verified dataset counts, and gate checklist for Phases 0 to 4 | Reference |
+| d | [README.md](../README.md) | Repository overview, setup commands, `data/` layout, and links | Active |
 
 ## 2. Read the phase files (repository root)
 
