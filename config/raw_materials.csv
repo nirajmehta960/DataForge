@@ -1,0 +1,13 @@
+item_code,item_name,category_name,unit_of_measure,price_2019,tariff_group
+RM-0001,Cast iron castings,METALS,KG,1.05,301_LIST3
+RM-0002,Steel bar,METALS,KG,1.20,NONE
+RM-0003,Steel tube,METALS,KG,1.30,NONE
+RM-0004,Steel plate,METALS,KG,1.10,NONE
+RM-0005,Natural rubber compound,POLYMERS,KG,2.30,NONE
+RM-0006,Urethane,POLYMERS,KG,5.00,NONE
+RM-0007,High-density foam,POLYMERS,KG,4.00,NONE
+RM-0008,Vinyl upholstery,POLYMERS,KG,6.50,301_LIST3
+RM-0009,Powder coat,POLYMERS,KG,8.00,NONE
+RM-0010,Bearings and bushings,COMPONENTS,EA,4.50,301_LIST3
+RM-0011,Hardware kit,COMPONENTS,EA,7.00,NONE
+RM-0012,Packaging box,PACKAGING,EA,1.50,NONE

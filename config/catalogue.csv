@@ -1,0 +1,93 @@
+item_code,item_name,category_name,make_buy_flag,weight_kg,tariff_group,list_price_2019,cost_share_2019,price_unit,price_min_2019,price_max_2019
+FG-0001,Rubber Hex Dumbbell 10 lb,Dumbbells and Kettlebells,MAKE,4.54,NONE,17.99,0.480,LB,1.3,2.0
+FG-0002,Rubber Hex Dumbbell 25 lb,Dumbbells and Kettlebells,MAKE,11.34,NONE,44.99,0.480,LB,1.3,2.0
+FG-0003,Rubber Hex Dumbbell 50 lb,Dumbbells and Kettlebells,MAKE,22.68,NONE,89.99,0.480,LB,1.3,2.0
+FG-0004,Cast Iron Hex Dumbbell 15 lb,Dumbbells and Kettlebells,MAKE,6.8,NONE,20.99,0.480,LB,1.3,2.0
+FG-0005,Urethane Dumbbell 20 lb,Dumbbells and Kettlebells,MAKE,9.07,NONE,39.99,0.480,LB,1.3,2.0
+FG-0006,Cast Iron Kettlebell 20 lb,Dumbbells and Kettlebells,MAKE,9.07,NONE,29.99,0.480,LB,1.3,2.0
+FG-0007,Cast Iron Kettlebell 35 lb,Dumbbells and Kettlebells,MAKE,15.88,NONE,49.99,0.480,LB,1.3,2.0
+FG-0008,Cast Iron Kettlebell 53 lb,Dumbbells and Kettlebells,MAKE,24.04,NONE,74.99,0.480,LB,1.3,2.0
+FG-0009,Cast Iron Olympic Plate 10 lb,Weight Plates and Barbells,MAKE,4.54,NONE,14.99,0.480,LB,1.0,2.5
+FG-0010,Cast Iron Olympic Plate 45 lb,Weight Plates and Barbells,MAKE,20.41,NONE,59.99,0.480,LB,1.0,2.5
+FG-0011,Rubber Bumper Plate 25 lb,Weight Plates and Barbells,MAKE,11.34,NONE,54.99,0.480,LB,1.0,2.5
+FG-0012,Rubber Bumper Plate 45 lb,Weight Plates and Barbells,MAKE,20.41,NONE,99.99,0.480,LB,1.0,2.5
+FG-0013,Urethane Olympic Plate 45 lb,Weight Plates and Barbells,MAKE,20.41,NONE,109.99,0.480,LB,1.0,2.5
+FG-0014,Olympic Barbell 20 kg,Weight Plates and Barbells,MAKE,20.0,NONE,249.99,0.480,EA,150,350
+FG-0015,Olympic Barbell 15 kg,Weight Plates and Barbells,MAKE,15.0,NONE,229.99,0.480,EA,150,350
+FG-0016,EZ Curl Bar,Weight Plates and Barbells,MAKE,9.0,NONE,159.99,0.480,EA,150,350
+FG-0017,Flat Utility Bench,Benches and Racks,MAKE,13.0,NONE,179.99,0.480,EA,150,600
+FG-0018,Adjustable Bench,Benches and Racks,MAKE,17.0,NONE,329.99,0.480,EA,150,600
+FG-0019,Competition Bench,Benches and Racks,MAKE,25.0,NONE,549.99,0.480,EA,150,600
+FG-0020,Squat Stand Pair,Benches and Racks,MAKE,40.0,NONE,449.99,0.480,EA,400,1000
+FG-0021,Half Rack,Benches and Racks,MAKE,75.0,NONE,699.99,0.480,EA,400,1000
+FG-0022,Power Rack,Benches and Racks,MAKE,110.0,NONE,949.99,0.480,EA,400,1000
+FG-0023,Indoor Cycling Bike,Cardio Machines,BUY,50.0,301_LIST3,549.99,0.522,EA,300,1200
+FG-0024,Upright Exercise Bike,Cardio Machines,BUY,35.0,301_LIST3,329.99,0.522,EA,300,1200
+FG-0025,Air Rower,Cardio Machines,BUY,30.0,301_LIST3,899.99,0.452,EA,300,1200
+FG-0026,Magnetic Rower,Cardio Machines,BUY,35.0,301_LIST3,649.99,0.469,EA,300,1200
+FG-0027,Folding Treadmill,Cardio Machines,BUY,70.0,301_LIST3,799.99,0.532,EA,600,3000
+FG-0028,Commercial Treadmill,Cardio Machines,BUY,150.0,301_LIST3,2799.99,0.477,EA,600,3000
+FG-0029,Yoga Mat,Fitness Accessories,BUY,1.2,301_LIST3,24.99,0.588,EA,10,80
+FG-0030,Exercise Mat 6 mm,Fitness Accessories,BUY,1.5,301_LIST3,34.99,0.647,EA,10,80
+FG-0031,Resistance Band Set,Fitness Accessories,BUY,0.8,301_LIST3,29.99,0.542,EA,10,80
+FG-0032,Speed Jump Rope,Fitness Accessories,BUY,0.3,301_LIST3,14.99,0.587,EA,10,80
+FG-0033,Foam Roller,Fitness Accessories,BUY,0.7,301_LIST3,24.99,0.574,EA,10,80
+FG-0034,Ab Wheel,Fitness Accessories,BUY,1.0,301_LIST3,19.99,0.542,EA,10,80
+FG-0035,Weightlifting Belt,Fitness Accessories,BUY,0.8,301_LIST3,49.99,0.578,EA,10,80
+FG-0036,Lifting Gloves,Fitness Accessories,BUY,0.2,301_LIST3,19.99,0.572,EA,10,80
+FG-0037,Gym Bag,Fitness Accessories,BUY,1.0,301_LIST3,39.99,0.579,EA,10,80
+FG-0038,Medicine Ball 10 lb,Fitness Accessories,BUY,4.5,301_LIST3,44.99,0.614,EA,10,80
+FG-0039,Official Leather Football,Football,BUY,0.42,301_LIST4A,89.99,0.555,EA,20,100
+FG-0040,Youth Composite Football,Football,BUY,0.35,301_LIST4A,24.99,0.529,EA,20,100
+FG-0041,Receiver Gloves,Football,BUY,0.15,301_LIST4A,44.99,0.487,EA,25,60
+FG-0042,Lineman Gloves,Football,BUY,0.2,301_LIST4A,39.99,0.562,EA,25,60
+FG-0043,Youth Football Helmet,Football,BUY,1.6,301_LIST4A,199.99,0.626,EA,150,450
+FG-0044,Varsity Football Helmet,Football,BUY,1.8,301_LIST4A,399.99,0.597,EA,150,450
+FG-0045,Youth Shoulder Pads,Football,BUY,1.5,301_LIST4A,79.99,0.593,EA,20,450
+FG-0046,Flag Football Set,Football,BUY,0.6,301_LIST4A,39.99,0.498,EA,20,450
+FG-0047,Youth Baseball Glove,Baseball and Softball,BUY,0.4,301_LIST4A,29.99,0.509,EA,20,250
+FG-0048,Adult Leather Baseball Glove,Baseball and Softball,BUY,0.6,301_LIST4A,149.99,0.562,EA,20,250
+FG-0049,Catcher's Mitt,Baseball and Softball,BUY,0.8,301_LIST4A,199.99,0.507,EA,20,250
+FG-0050,Aluminum BBCOR Bat,Baseball and Softball,BUY,0.9,301_LIST4A,249.99,0.492,EA,50,500
+FG-0051,Youth USA Bat,Baseball and Softball,BUY,0.6,301_LIST4A,69.99,0.591,EA,50,500
+FG-0052,Fastpitch Softball Bat,Baseball and Softball,BUY,0.6,301_LIST4A,129.99,0.631,EA,50,500
+FG-0053,Maple Wood Bat,Baseball and Softball,BUY,0.9,301_LIST4A,119.99,0.585,EA,50,500
+FG-0054,Batting Helmet,Baseball and Softball,BUY,0.7,301_LIST4A,44.99,0.648,EA,25,90
+FG-0055,Baseballs Dozen,Baseball and Softball,BUY,1.8,301_LIST4A,59.99,0.504,EA,20,500
+FG-0056,Catcher's Gear Set,Baseball and Softball,BUY,4.5,301_LIST4A,179.99,0.547,EA,20,500
+FG-0057,Indoor Game Basketball,Basketball,BUY,0.62,301_LIST4A,69.99,0.583,EA,15,100
+FG-0058,Outdoor Rubber Basketball,Basketball,BUY,0.6,301_LIST4A,19.99,0.476,EA,15,100
+FG-0059,Youth Basketball,Basketball,BUY,0.5,301_LIST4A,16.99,0.506,EA,15,100
+FG-0060,Indoor-Outdoor Composite Basketball,Basketball,BUY,0.62,301_LIST4A,39.99,0.493,EA,15,100
+FG-0061,Portable Basketball Hoop 44 in,Basketball,BUY,70.0,301_LIST4A,299.99,0.600,EA,200,600
+FG-0062,Portable Basketball Hoop 54 in,Basketball,BUY,100.0,301_LIST4A,549.99,0.623,EA,200,600
+FG-0063,Basketball Return Net,Basketball,BUY,5.0,301_LIST4A,79.99,0.620,EA,15,600
+FG-0064,Basketball Shooting Sleeve,Basketball,BUY,0.05,301_LIST4A,15.99,0.561,EA,15,600
+FG-0065,Men's Cross Training Shoe,Training Shoes,BUY,0.9,301_LIST4A,99.99,0.588,EA,60,150
+FG-0066,Women's Cross Training Shoe,Training Shoes,BUY,0.8,301_LIST4A,99.99,0.491,EA,60,150
+FG-0067,Weightlifting Shoe,Training Shoes,BUY,1.0,301_LIST4A,149.99,0.577,EA,60,150
+FG-0068,Running Shoe,Training Shoes,BUY,0.8,301_LIST4A,119.99,0.561,EA,60,150
+FG-0069,Court Shoe,Training Shoes,BUY,0.9,301_LIST4A,89.99,0.560,EA,60,150
+FG-0070,Youth Training Shoe,Training Shoes,BUY,0.6,301_LIST4A,64.99,0.523,EA,60,150
+FG-0071,Molded Football Cleat,Cleats,BUY,0.8,301_LIST4A,89.99,0.506,EA,50,200
+FG-0072,Elite Football Cleat,Cleats,BUY,0.8,301_LIST4A,179.99,0.480,EA,50,200
+FG-0073,Metal Baseball Cleat,Cleats,BUY,0.8,301_LIST4A,109.99,0.522,EA,50,200
+FG-0074,Molded Baseball Cleat,Cleats,BUY,0.7,301_LIST4A,69.99,0.453,EA,50,200
+FG-0075,Youth Multi-Sport Cleat,Cleats,BUY,0.6,301_LIST4A,54.99,0.535,EA,50,200
+FG-0076,Women's Softball Cleat,Cleats,BUY,0.7,301_LIST4A,79.99,0.463,EA,50,200
+FG-0077,Performance T-Shirt,Activewear,BUY,0.2,301_LIST4A,24.99,0.455,EA,20,80
+FG-0078,Training Shorts,Activewear,BUY,0.2,301_LIST4A,29.99,0.557,EA,20,80
+FG-0079,Compression Tights,Activewear,BUY,0.25,301_LIST4A,49.99,0.518,EA,20,80
+FG-0080,Training Hoodie,Activewear,BUY,0.6,301_LIST4A,59.99,0.463,EA,20,80
+FG-0081,Sports Bra,Activewear,BUY,0.15,301_LIST4A,39.99,0.488,EA,20,80
+FG-0082,Track Jacket,Activewear,BUY,0.5,301_LIST4A,69.99,0.471,EA,20,80
+FG-0083,Joggers,Activewear,BUY,0.45,301_LIST4A,54.99,0.561,EA,20,80
+FG-0084,Tank Top,Activewear,BUY,0.15,301_LIST4A,21.99,0.575,EA,20,80
+FG-0085,Athletic Socks 6-Pack,Activewear,BUY,0.3,301_LIST4A,22.99,0.646,EA,20,80
+FG-0086,Long Sleeve Baselayer,Activewear,BUY,0.25,301_LIST4A,44.99,0.583,EA,20,80
+FG-0087,Football Replica Jersey,Team Jerseys,BUY,0.4,301_LIST4A,99.99,0.516,EA,30,120
+FG-0088,Baseball Button Jersey,Team Jerseys,BUY,0.35,301_LIST4A,89.99,0.474,EA,30,120
+FG-0089,Basketball Jersey,Team Jerseys,BUY,0.3,301_LIST4A,79.99,0.570,EA,30,120
+FG-0090,Team Practice Jersey,Team Jerseys,BUY,0.3,301_LIST4A,34.99,0.647,EA,30,120
+FG-0091,Youth Football Jersey,Team Jerseys,BUY,0.3,301_LIST4A,49.99,0.556,EA,30,120
+FG-0092,Softball Jersey,Team Jerseys,BUY,0.3,301_LIST4A,44.99,0.590,EA,30,120

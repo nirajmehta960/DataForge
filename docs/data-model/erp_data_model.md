@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 0.1 | Proposed, pending team review | 2026-12-13 | a. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>b. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1<br>c. [dataco_us_adaptation_plan.md](../data/dataco_us_adaptation_plan.md) version 0.1<br>d. [erp_data_model.drawio](diagrams/erp_data_model.drawio), the ER diagram |
+| 0.2 | Verified against `dfgen` generated data (2010 to 2019), pending team review | 2026-12-19 | a. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>b. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1<br>c. [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3<br>d. [erp_data_model.drawio](diagrams/erp_data_model.drawio), the ER diagram |
 
 **Purpose:**
 
@@ -184,7 +184,7 @@ The model holds 32 tables and 50 foreign key relationships.
 | # | Column | Type | Key | Required | Description | Example |
 |---|---|---|---|---|---|---|
 | a | `product_department_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each product department, with no business meaning. The value never changes and is never reused. | 4 |
-| b | `product_department_name` | text | UK | Yes | Unique key (business key). Name of the product department, unique across product departments. | Golf |
+| b | `product_department_name` | text | UK | Yes | Unique key (business key). Name of the product department, unique across product departments, for example Strength Equipment or RAW_MATERIALS. | Strength Equipment |
 
 ### 5.4 Define the `ref.item_category` table
 
@@ -195,8 +195,8 @@ The model holds 32 tables and 50 foreign key relationships.
 | # | Column | Type | Key | Required | Description | Example |
 |---|---|---|---|---|---|---|
 | a | `category_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each category, with no business meaning. The value never changes and is never reused. | 17 |
-| b | `category_name` | text | UK | Yes | Unique key (business key). Name of the category, unique across categories. | Golf Gloves |
-| c | `product_department_id` | integer | FK | Yes | Foreign key to `ref.product_department`. Product department the category belongs to. | 4 (Golf) |
+| b | `category_name` | text | UK | Yes | Unique key (business key). Name of the category, unique across categories. | Dumbbells and Kettlebells |
+| c | `product_department_id` | integer | FK | Yes | Foreign key to `ref.product_department`. Product department the category belongs to. | 1 (Strength Equipment) |
 
 ### 5.5 Define the `ref.item` table
 
@@ -207,9 +207,9 @@ The model holds 32 tables and 50 foreign key relationships.
 | # | Column | Type | Key | Required | Description | Example |
 |---|---|---|---|---|---|---|
 | a | `item_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each item, with no business meaning. The value never changes and is never reused. | 365 |
-| b | `item_code` | text | UK | Yes | Unique key (business key). Readable item code (stock keeping unit), unique across items. Used on documents and in searches. | GLV-1042 |
-| c | `item_name` | text |  | Yes | Full name of the item. | Leather Golf Glove |
-| d | `category_id` | integer | FK | Yes | Foreign key to `ref.item_category`. Category the item belongs to. | 17 (Golf Gloves) |
+| b | `item_code` | text | UK | Yes | Unique key (business key). Readable item code (stock keeping unit), unique across items. Used on documents and in searches. | FG-0002 |
+| c | `item_name` | text |  | Yes | Full name of the item. | Rubber Hex Dumbbell 25 lb |
+| d | `category_id` | integer | FK | Yes | Foreign key to `ref.item_category`. Category the item belongs to. | 1 (Dumbbells and Kettlebells) |
 | e | `item_type` | code |  | Yes | What the item is: FINISHED_GOOD (made in the plant), MERCHANDISE (bought ready-made and resold unchanged) or RAW_MATERIAL (used only to make finished goods, never sold). | MERCHANDISE |
 | f | `make_buy_flag` | code |  | Yes | How the company gets the item: MAKE (produced in the plant) or BUY (purchased from a supplier). A product is always made or always bought, never both. | BUY |
 | g | `unit_of_measure` | code |  | Yes | Unit in which quantities of the item are counted: EA (each, one piece) or KG (kilogram). Every quantity of the item in every table uses the item's unit of measure. | EA |
@@ -235,7 +235,7 @@ The model holds 32 tables and 50 foreign key relationships.
 
 | # | Column | Type | Key | Required | Description | Example |
 |---|---|---|---|---|---|---|
-| a | `reason_code` | code | PK | Yes | Primary key. Short code of the reason. Other tables store the code. | MATERIAL_SHORTAGE |
+| a | `reason_code` | code | PK | Yes | Primary key. Short code of the reason, for example MATERIAL_SHORTAGE, EQUIPMENT_ISSUE, DAMAGED, WRONG_SPEC or LATE_SHIPMENT. Other tables store the code. | MATERIAL_SHORTAGE |
 | b | `description` | text |  | Yes | Plain explanation of the reason, shown on dashboards. | Raw material did not arrive in time |
 | c | `reason_category` | code |  | Yes | Where the reason may be used: PRODUCTION_DELAY (on production orders) or RECEIPT_REJECTION (on goods receipt lines). | PRODUCTION_DELAY |
 
@@ -252,7 +252,7 @@ The model holds 32 tables and 50 foreign key relationships.
 | # | Column | Type | Key | Required | Description | Example |
 |---|---|---|---|---|---|---|
 | a | `supplier_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each supplier, with no business meaning. The value never changes and is never reused. | 12 |
-| b | `supplier_code` | text | UK | Yes | Unique key (business key). Readable supplier code, unique across suppliers. | SUP-0012 |
+| b | `supplier_code` | text | UK | Yes | Unique key (business key). Readable supplier code, unique across suppliers. | SUP-PS01 |
 | c | `supplier_name` | text |  | Yes | Company name of the supplier. | Pacific Sports Supply Co. |
 | d | `classification` | code |  | Yes | Kind of supplier: MANUFACTURER (makes what the company buys), DISTRIBUTOR (resells products made by others) or BOTH. | DISTRIBUTOR |
 | e | `country_code` | text(2) |  | Yes | Two-letter code of the supplier's country. Overseas suppliers usually have longer lead times. | US |
@@ -271,7 +271,7 @@ The model holds 32 tables and 50 foreign key relationships.
 | b | `item_id` | integer | PK, FK | Yes | Part of the composite primary key; foreign key to `ref.item`. Item the supplier may sell. | 365 |
 | c | `unit_price` | decimal |  | Yes | Price per unit in US dollars currently agreed with the supplier. | 14.20 |
 | d | `lead_time_days` | integer |  | Yes | Usual number of days from placing an order to receiving the goods. Sets the expected delivery date of a purchase order. | 21 |
-| e | `is_preferred` | flag |  | Yes | Yes for the supplier the company orders the item from first. Each item has one preferred supplier. | Yes |
+| e | `is_preferred` | flag |  | Yes | Yes for the supplier the company orders the item from first. Each bought item (merchandise and raw materials) has one preferred supplier. | Yes |
 
 ### 6.3 Define the `proc.purchase_order` table
 
@@ -462,8 +462,8 @@ The model holds 32 tables and 50 foreign key relationships.
 | # | Column | Type | Key | Required | Description | Example |
 |---|---|---|---|---|---|---|
 | a | `customer_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each customer, with no business meaning. The value never changes and is never reused. | 10452 |
-| b | `customer_code` | text | UK | Yes | Unique key (business key). Readable customer code, unique across customers. | CUS-010452 |
-| c | `segment` | code |  | Yes | Kind of customer: CONSUMER (an individual), CORPORATE (a company) or HOME_OFFICE (a small business). Consumers pay at order; the other two pay within 30 days. | CORPORATE |
+| b | `customer_code` | text | UK | Yes | Unique key (business key). Readable customer code, unique across customers. | C0010452 |
+| c | `segment` | code |  | Yes | Kind of customer: CONSUMER (an individual), BUSINESS (a gym, a corporate wellness program or a sports retailer) or INSTITUTION (a school, a college or a youth sports club). Consumers pay at order; businesses and institutions pay within 30 days. | BUSINESS |
 | d | `city` | text |  | Yes | City of the customer's address. Every order ships to the customer's address. | Sacramento |
 | e | `state_code` | text(2) | FK | Yes | Foreign key to `ref.state`. State of the customer's address. Decides which distribution center ships the customer's orders. | CA |
 | f | `postal_code` | text(5) |  | Yes | Five-digit ZIP code of the customer's address, stored as text so leading zeros are kept. | 95814 |
@@ -518,7 +518,7 @@ The model holds 32 tables and 50 foreign key relationships.
 | e | `ship_mode` | code |  | Yes | Shipping service: STANDARD_CLASS, SECOND_CLASS, FIRST_CLASS or SAME_DAY. Faster services promise fewer days and cost more. | STANDARD_CLASS |
 | f | `scheduled_ship_days` | integer |  | Yes | Number of days promised to the customer for delivery, counted from the order date. | 4 |
 | g | `actual_ship_days` | integer |  | Yes | Number of days delivery really took, counted from the order date. | 6 |
-| h | `delivery_status` | code |  | Yes | Delivery outcome: LATE (actual days above scheduled days), ON_TIME (equal), ADVANCE (fewer days than scheduled) or CANCELED (the order never shipped). | LATE |
+| h | `delivery_status` | code |  | Yes | Delivery outcome: LATE (actual days above scheduled days), ON_TIME (equal) or ADVANCE (fewer days than scheduled). Canceled orders never ship and have no row in `sales.shipment`. | LATE |
 | i | `freight_cost` | decimal |  | Yes | Shipping cost in US dollars: units shipped times the `ref.freight_rate` cost per unit for the shipping mode and the distance to the customer's state. | 4.05 |
 
 ### 10.2 Define the `ref.service_area` table
@@ -561,7 +561,7 @@ The model holds 32 tables and 50 foreign key relationships.
 |---|---|---|---|---|---|---|
 | a | `supplier_invoice_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each supplier invoice, with no business meaning. The value never changes and is never reused. | 4410 |
 | b | `supplier_id` | integer | FK | Yes | Foreign key to `proc.supplier`. Supplier who sent the bill. | 12 |
-| c | `supplier_invoice_number` | text |  | Yes | Invoice number printed by the supplier. Unique for one supplier; two suppliers may use the same number. | INV-88120 |
+| c | `supplier_invoice_number` | text |  | Yes | Invoice number printed by the supplier. Unique for one supplier; two suppliers may use the same number. | SI-01-00001 |
 | d | `invoice_date` | date |  | Yes | Date on the invoice. Payment terms are counted from the invoice date. | 2016-03-25 |
 | e | `due_date` | date |  | Yes | Date payment is due: the invoice date plus the supplier's payment terms days. | 2016-04-24 |
 
@@ -605,7 +605,7 @@ The model holds 32 tables and 50 foreign key relationships.
 | b | `invoice_number` | text | UK | Yes | Unique key (business key). Invoice number shown to the customer, unique across customer invoices. | CI-2016-031877 |
 | c | `shipment_id` | integer | FK, UK | Yes | Foreign key to `sales.shipment`; unique key. Shipment being billed. Each shipment has at most one invoice; the order and the customer are found through the shipment. | 33980 |
 | d | `invoice_date` | date |  | Yes | Date of the invoice: the ship date, because revenue is recognized when goods ship. | 2016-06-15 |
-| e | `due_date` | date |  | Yes | Date payment is due: the invoice date for CONSUMER customers, the invoice date plus 30 days for CORPORATE and HOME_OFFICE customers. | 2016-07-15 |
+| e | `due_date` | date |  | Yes | Date payment is due: the invoice date for CONSUMER customers, the invoice date plus 30 days for BUSINESS and INSTITUTION customers. | 2016-07-15 |
 | f | `amount` | decimal |  | Yes | Amount billed in US dollars: the sum of the net amounts of the order's lines. | 67.47 |
 
 ### 11.5 Define the `fin.customer_receipt` table
@@ -749,3 +749,5 @@ c. **Order-to-cash.** A `sales.customer` places a `sales.sales_order` with `sale
 | d | One shipment per customer order | Keep for the first release | Supply chain lead |
 | e | Raw materials need their own item categories, for example Rubber or Steel | Add raw material categories to `ref.item_category` under a Raw Materials product department | Procurement lead |
 | f | Reason codes for receipt rejections | Use DAMAGED, WRONG_SPEC and LATE_SHIPMENT | Procurement lead |
+
+Rows e and f were accepted on 2026-12-18: raw materials sit under the RAW_MATERIALS product department with the categories METALS, POLYMERS, COMPONENTS and PACKAGING, and receipt rejections use DAMAGED, WRONG_SPEC and LATE_SHIPMENT.

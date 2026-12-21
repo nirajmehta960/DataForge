@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 2.0 | Proposed scope, pending team review | 2026-12-13 | a. [PROJECT_PLAN.md](../../PROJECT_PLAN.md)<br>b. [data_dictionary_and_source_mapping.md](data_dictionary_and_source_mapping.md)<br>c. The team's BRD v0.2, "Finance, Procurement and Operations Intelligence"<br>d. The team's BRD draft v1.0, written under the working name Nexus360 |
+| 2.1 | Verified against Phase 4 synthetic data (2010 to 2019), pending team review | 2026-12-19 | a. [PROJECT_PLAN.md](../../PROJECT_PLAN.md)<br>b. [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3<br>c. [erp_data_model.md](../data-model/erp_data_model.md) version 0.2<br>d. [data_dictionary_and_source_mapping.md](data_dictionary_and_source_mapping.md) version 2.2 |
 
 **Purpose:**
 
@@ -45,15 +45,15 @@ d. Move every other requirement to the future-scope list in section 11, with the
 
 DataForge models one fictional sporting-goods manufacturer-distributor. The company:
 
-a. makes selected equipment products in one plant, from raw materials bought from suppliers;
+a. makes strength equipment in one US plant (Ohio), from raw materials bought from US and overseas suppliers;
 
-b. buys branded products, such as footwear, apparel and electronics, from suppliers and resells the products unchanged;
+b. buys cardio machines, fitness accessories, American team-sports equipment, athletic footwear and apparel from US and Asian suppliers and resells the products unchanged;
 
-c. holds stock in the plant and in five regional distribution centers (DCs), one DC per DataCo sales market;
+c. holds stock in the plant and in four US regional distribution centers (DCs): California (`DC_WEST`), Texas (`DC_CENTRAL`), Pennsylvania (`DC_EAST`) and Georgia (`DC_SOUTHEAST`);
 
-d. sells to the three customer segments in the DataCo dataset: Consumer, Corporate and Home Office.
+d. sells to three US customer segments: `CONSUMER` (individuals), `BUSINESS` (gyms, corporate wellness programs and sports retailers) and `INSTITUTION` (schools, colleges and youth sports clubs).
 
-Six departments run the business: Procurement, Warehouse and Inventory, Manufacturing, Supply Chain and Logistics, Sales, and Finance. All amounts are in US dollars. Activity runs from 2015-01-01 to 2018-01-31, the span of the DataCo dataset.
+Six departments run the business: Procurement, Warehouse and Inventory, Manufacturing, Supply Chain and Logistics, Sales, and Finance. All amounts are in US dollars. Opening stock is dated 2009-12-31; activity runs from 2010-01-01 to 2019-12-31 (120 continuous months), with no external macro events.
 
 ### 2.2 State the business problem
 
@@ -116,13 +116,13 @@ c. Each production order records planned quantity, good quantity, scrap quantity
 
 **Simple rules:**
 
-a. Orders, shipments and delivery outcomes are real DataCo records.
+a. Orders, shipments and delivery outcomes are generated synthetically by `dfgen` (calibrated to DataCo shares and lead-time promises) and linked to live DC stock: backorders cause late deliveries, and orders waiting past 21 days are canceled.
 
 b. Revenue is recognized at shipment; canceled and suspected-fraud orders recognize no revenue.
 
-c. Consumer customers pay at order; Corporate and Home Office customers pay on 30-day terms.
+c. `CONSUMER` customers pay at order; `BUSINESS` and `INSTITUTION` customers pay on 30-day terms.
 
-**Example:** DataCo records an order status, not a shipped quantity. If 450 of 500 orders in a month ship complete and are not canceled, the order fulfillment rate for the month is 90 percent.
+**Example:** If 450 of 500 orders in a month ship complete and are not canceled, the order fulfillment rate for the month is 90 percent.
 
 ## 4. List the business objectives
 
@@ -146,7 +146,7 @@ Each requirement lists the source documents that raised the requirement: "v0.2" 
 |---|---|---|---|
 | BR-01 | Integrated business information | One definition each of item, supplier, customer, location, department and date, shared by every department's records | v0.2 BR-01; v1.0 FR-01, FR-02 |
 | BR-02 | Cross-process traceability | A purchase order links to receipts, invoice and payment; a production order links to material issues and output; a customer order links to shipment, invoice and receipt; a production delay caused by a late delivery links to the late purchase order line | v0.2 BR-08; v1.0 FR-12 |
-| BR-03 | Historical analysis | Monthly trends across 2015-01 to 2018-01; SCD2 history on supplier and item attributes | v0.2 BR-02; v1.0 FR-10 |
+| BR-03 | Historical analysis | Monthly trends across 2010-01 to 2019-12 (120 months); SCD2 history on supplier and item attributes | v0.2 BR-02; v1.0 FR-10 |
 
 ### 5.2 Procurement
 
@@ -171,7 +171,7 @@ Each requirement lists the source documents that raised the requirement: "v0.2" 
 
 | ID | Requirement | Simple version in the first release | Source |
 |---|---|---|---|
-| BR-08 | Delivery performance | Customer on-time delivery by shipping mode and market (real DataCo data); supplier lead time from order to receipt; freight cost by shipping mode and market, from a simple rate card | v0.2 section 4.4; v1.0 FR-06 |
+| BR-08 | Delivery performance | Customer on-time delivery by shipping mode and US region; supplier lead time from order to receipt; freight cost by shipping mode and distance band from the rate card | v0.2 section 4.4; v1.0 FR-06 |
 
 ### 5.6 Sales
 
@@ -213,8 +213,8 @@ BRD v0.2 left eleven business questions open (Q-01 to Q-11). With no real busine
 | j | Dashboards show actuals, trends and budget comparison. No KPI targets are set. | v0.2 Q-10 |
 | k | Production delays carry a reason code from a fixed list. | v0.2 Q-11 |
 | l | Revenue is recognized at shipment; canceled and suspected-fraud orders recognize no revenue. | v1.0 section 2.6 |
-| m | Consumer customers pay at order; Corporate and Home Office customers pay on 30-day terms. | Version 1.1 |
-| n | One plant and five distribution centers; made products move from the plant to the distribution centers by transfer. | Version 1.1 |
+| m | `CONSUMER` customers pay at order; `BUSINESS` and `INSTITUTION` customers pay on 30-day terms. | Version 2.1 |
+| n | One plant and four US distribution centers; made products move from the plant to the distribution centers by transfer. | Version 2.1 |
 | o | US dollars only; the fiscal year equals the calendar year. | v1.0 section 5 |
 
 ## 7. List the dashboards and KPIs in scope
@@ -233,10 +233,10 @@ Exact KPI formulas are written in the KPI dictionary during the requirements pha
 
 | # | Source | What the source provides |
 |---|---|---|
-| a | DataCo Smart Supply Chain (public, CC BY 4.0) | Real customer orders, order lines, products, customers by segment, markets, shipping mode and delivery outcomes |
-| b | Synthetic data from `dfgen` | Suppliers, purchase orders, receipts, invoices, payments, inventory movements, production orders, operating expenses, budgets, customer invoices and receipts |
+| a | DataCo Smart Supply Chain (public, CC BY 4.0) | Calibration figures only (shipping-mode shares, promised days, lines per order, cancel/fraud shares). No DataCo row is loaded into `DF_ERP`. |
+| b | Synthetic data from `dfgen` (2010 to 2019) | Every operational row across all 32 ERP tables, written as a clean truth dataset (for ETL verification only) and dirty monthly extracts from three imitated systems (`order_management`, `purchasing_warehouse`, `accounting`) plus clean `reference/` files |
 
-Synthetic data follows DataCo demand: shipments draw down stock, stock below the reorder point triggers purchase orders and production orders, and stock never goes negative. One fixed random seed regenerates the same data. Detail is in [data_dictionary_and_source_mapping.md](data_dictionary_and_source_mapping.md).
+One fixed seed (`20100101`) regenerates the identical dataset offline with no external macro events or downloaded price indexes. Detail is in [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3 and [data_dictionary_and_source_mapping.md](data_dictionary_and_source_mapping.md) version 2.2.
 
 ## 9. Describe the stages and the technology
 
@@ -244,14 +244,14 @@ The project runs in the order below. Each stage finishes before the next starts.
 
 | # | Stage | What the stage produces | Tools learned |
 |---|---|---|---|
-| a | Setup and DataCo profiling | Environments; DataCo downloaded and profiled | Git and GitHub, Docker, Python, pandas |
-| b | Requirements | The present document, the KPI dictionary and the business-rule configuration files | Requirements writing, process mapping |
-| c | ERP data model and synthetic data | Conceptual, logical and physical model; the `DF_ERP` database loaded with DataCo and synthetic records | Data modeling, SQL Server, T-SQL, Python |
-| d | Dimensional model | Bus matrix, star schemas, SCD2 policy and the warehouse table definitions, tested on SQL Server | Kimball dimensional modeling, SCD2, T-SQL |
-| e | ETL and warehouse load | The loaded warehouse, built by the route the team chooses in section 9.1 | Route A: Azure Data Factory, ADLS Gen2, Azure SQL Database, Snowflake. Route B: SSIS, SQL Server Agent |
-| f | Power BI dashboards | The five dashboards in section 7, every KPI matched to a SQL query | Power BI, DAX, semantic modeling |
-| g | Move to Azure and Snowflake (route B only) | The local SSIS pipeline rebuilt in Azure Data Factory and Snowflake; Power BI pointed at Snowflake | Azure Data Factory, ADLS Gen2, Azure SQL Database, Snowflake |
-| h | AI/ML | Demand forecasting and invoice anomaly detection on the warehouse data | Python, scikit-learn, MLflow |
+| a | Setup and DataCo calibration | Python 3.12 (`uv`) environment; DataCo calibration profile | Git and GitHub, Python, pandas |
+| b | Requirements | The present document, synthetic data plan v0.3 and source mapping v2.2 | Requirements writing, process mapping |
+| c | ERP data model and synthetic data | Logical model v0.2, `sql/erp/` T-SQL DDL for SSMS, and `dfgen` output for 2010 to 2019 (32 tables, 50 FKs) | Data modeling, SQL Server, T-SQL, Python |
+| d | Dimensional model | Bus matrix, star schema, SCD2 policy and `rpt.*` view contracts for `DF_DW` | Kimball dimensional modeling, SCD2, T-SQL |
+| e | Local ETL and warehouse load | Load dirty extracts into `DF_ERP` and build `DF_DW` on Windows SQL Server 2022 via SSMS / T-SQL | SQL Server 2022, SSMS, T-SQL |
+| f | Power BI dashboards | The five dashboards in section 7, connected to `DF_DW` `rpt.*` views | Power BI Desktop, DAX, semantic modeling |
+| g | Cloud move (later, Phase 7) | Rebuild ETL in Azure Data Factory and warehouse in Snowflake; point Power BI at Snowflake | Azure Data Factory, Snowflake |
+| h | AI/ML (later, Phase 8) | Demand forecasting and invoice anomaly detection on the warehouse data | Python, scikit-learn |
 
 ### 9.1 Choose the ETL route
 
@@ -309,13 +309,11 @@ In both routes the transformation logic lives in SQL (T-SQL or Snowflake SQL), n
 
 ## 12. State the limitations of the synthetic data
 
-a. Findings from synthetic data describe the model, not a real business, and must not be presented as business insight.
+a. Findings from synthetic data describe the generator rules, not a real business, and must not be presented as real-world market findings.
 
-b. Customer delivery dates are real DataCo records, so a synthetic supplier delay cannot make a customer delivery late. The supplier-delay story stops at the production delay.
+b. External macro events (COVID-19, tariffs, supply shocks, forced sourcing shifts) are intentionally excluded so the team focuses on data engineering, warehousing, BI and AI/ML.
 
-c. Every DataCo order exists in the data, so a stockout cannot cause a lost sale. Stockouts are measured as stockout days and expedite cost.
-
-d. The synthetic data must contain the discrepancies the dashboards claim to detect: partial deliveries, late deliveries, invoice differences and production delays are generated on purpose and recorded in a label file.
+c. All planted data-quality defects (`DQ01` to `DQ17`) are logged in `dq_issue_log.csv`, and all planted business exceptions (late deliveries, rejections, split deliveries, three-way-match variances, production delays) remain inside both the truth dataset and the extracts.
 
 ## 13. List the changes from version 1.1
 

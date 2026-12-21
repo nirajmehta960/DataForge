@@ -1,0 +1,6 @@
+location_code,location_name,location_type,state_code,latitude,longitude
+PLANT,Canton Plant,PLANT,OH,40.80,-81.38
+DC_WEST,Ontario Distribution Center,DC,CA,34.06,-117.65
+DC_CENTRAL,Dallas Distribution Center,DC,TX,32.90,-97.04
+DC_EAST,Harrisburg Distribution Center,DC,PA,40.27,-76.88
+DC_SOUTHEAST,Atlanta Distribution Center,DC,GA,33.64,-84.43

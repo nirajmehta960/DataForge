@@ -2,15 +2,15 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 0.1 | Proposed, pending team review. Replaces [dataco_us_adaptation_plan.md](dataco_us_adaptation_plan.md). The DataCo figures in section 12 were measured on the downloaded file on 2026-12-17 | 2026-12-17 | a. [erp_data_model.md](../data-model/erp_data_model.md) version 0.1<br>b. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>c. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1 |
+| 0.3 | Proposed, pending team review. Simplified to 2010-01-01 to 2019-12-31 with no macro events (no COVID-19, no tariffs, no forced sourcing shift) and simple synthetic price drift instead of downloaded price indexes. Replaces [dataco_us_adaptation_plan.md](dataco_us_adaptation_plan.md). The DataCo figures in section 12 were measured on the downloaded file on 2026-12-17 and reproduced by `notebooks/dataco_calibration.py` on 2026-12-18 | 2026-12-19 | a. [erp_data_model.md](../data-model/erp_data_model.md) version 0.1<br>b. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>c. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1 |
 
 **Purpose:**
 
-a. Record the decision that the `dfgen` tool generates every record of the project for one fictional US company that makes strength equipment and sells fitness and American team-sports products, from 2014-01-01 to 2025-12-31.
+a. Record the decision that the `dfgen` tool generates every record of the project for one fictional US company that makes strength equipment and sells fitness and American team-sports products, from 2010-01-01 to 2019-12-31.
 
 b. Define the company, the product catalogue, the sites, the customers and the suppliers that the generated data describes.
 
-c. Define how `dfgen` generates balanced demand, with growth, seasonality and four switchable events (the 2018 to 2025 tariffs and three events from 2020 to 2022), how prices follow real market data, and how supply, manufacturing, stock and money follow from the demand.
+c. Define how `dfgen` generates balanced, realistic demand with growth, seasonality, regional preferences and segments, how prices drift smoothly over time from simple 2019 anchors without external macro events or downloaded indexes, and how supply, manufacturing, stock and money follow from the demand.
 
 d. Define the two outputs of every `dfgen` run: a clean truth dataset, used only to verify the ETL, and dirty source extracts, which the ETL loads and cleans.
 
@@ -41,7 +41,7 @@ The plan describes what the data must look like, not the code. The `dfgen` code 
 | o | Moving weighted average cost | Each receipt recalculates the average unit cost of an item at a site, and every issue uses the current average. |
 | p | Three-way match | The check that a supplier invoice agrees with the purchase order and with the quantity accepted at receipt. |
 | q | Quarantine | Setting aside a row that fails a cleaning rule, with the reason, instead of loading the row. |
-| r | CPI | The Consumer Price Index published by the US Bureau of Labor Statistics, used here to raise prices each year. |
+| r | Price drift | A simple synthetic annual percentage change (with mild monthly noise) used to move prices over time without external economic data. |
 
 ## 2. State the decision
 
@@ -49,17 +49,17 @@ The plan describes what the data must look like, not the code. The `dfgen` code 
 
 a. Every record is synthetic and comes from `dfgen`. DataCo supplies calibration figures only (section 12).
 
-b. The data covers 144 continuous months, from 2014-01-01 to 2025-12-31. Opening stock is dated 2013-12-31.
+b. The data covers 120 continuous months, from 2010-01-01 to 2019-12-31. Opening stock is dated 2009-12-31.
 
 c. The company is American. Headquarters, the plant, procurement and finance are in the United States, every customer has a US address, and all amounts are in US dollars.
 
 d. Demand is balanced (section 6.1): every month, state, segment and product has enough data for analysis, and no single product, state or period dominates.
 
-e. Four real events are part of the history, each controlled by one setting that can switch the event off (section 6.6): the 2018 to 2025 tariffs, the pandemic, the 2021 to 2022 supply disruption and the 2021 to 2023 inflation.
+e. No external macro events are simulated. Tariffs, COVID-19, supply disruptions, inflation spikes and forced sourcing shifts are excluded so the team focuses engineering effort on data engineering, analytics and AI/ML rather than replicating macroeconomic history.
 
 f. Every run writes a clean truth dataset and a set of dirty source extracts from the same seed (section 9). The ETL loads only the extracts. Tests compare the ETL result with the truth.
 
-g. Prices are anchored to real 2019 market price levels and move month by month with published US price indexes (section 5 and section 6.7), so product prices, raw-material prices, freight and wages stay close to the real market in every year.
+g. Prices start from plausible 2019 market levels and move over time using simple synthetic annual drift plus mild noise (section 5 and section 6.7), so runs are self-contained and never depend on external price-index downloads.
 
 ## 3. Explain why the project generates all data
 
@@ -67,9 +67,9 @@ g. Prices are anchored to real 2019 market price levels and move month by month 
 
 a. **DataCo has artifacts that would mislead analysis.** Customers are clustered in one Puerto Rico city, sales markets switch on and off by month, volume halves in the last four months, ten products bring 95 percent of sales, and the distributions themselves are machine-made: First Class orders are late 95 percent of the time, and discount rates are spread evenly over 18 fixed values (section 12).
 
-b. **A generator gives full control of time and balance.** Twelve continuous years allow trend, seasonality and forecasting work, and the 2020 to 2022 events give the history a real story to analyse.
+b. **A generator gives full control of time and balance.** Ten continuous years (2010 to 2019) give clean trend, seasonality, inventory and forecasting data without external macro shocks.
 
-c. **A US fitness and team-sports company is easy to discuss.** The 2020 home-fitness surge, when strength equipment sold out across the country, and the 2021 to 2022 supplier delays are widely known supply chain events.
+c. **A US fitness and team-sports company is easy to discuss.** Strength manufacturing, seasonal team sports and multi-country sourcing are straightforward supply chain scenarios, while the project stays focused on data engineering and AI/ML rather than macroeconomic accuracy.
 
 d. **Planted, logged data-quality issues make cleaning measurable.** Because the truth dataset and the issue log exist, the team can prove how many issues the ETL found and whether the cleaned data matches the truth.
 
@@ -119,14 +119,14 @@ Headquarters is in Ohio, next to the plant. Every state is assigned to the DC wi
 | f | American Team Sports | Football | 8 | Buy | US and China | Balls 20 to 100; gloves 25 to 60; youth helmets 150 to 450 |
 | g | American Team Sports | Baseball and Softball | 10 | Buy | US and China | Gloves 20 to 250; bats 50 to 500; batting helmets 25 to 90 |
 | h | American Team Sports | Basketball | 8 | Buy | US and China | Balls 15 to 100; portable hoops 200 to 600 |
-| i | Athletic Footwear and Apparel | Training Shoes | 6 | Buy | China, shifting to Vietnam and Indonesia (section 6.10) | 60 to 150 |
-| j | Athletic Footwear and Apparel | Cleats | 6 | Buy | China, shifting to Vietnam | 50 to 200 |
-| k | Athletic Footwear and Apparel | Activewear | 10 | Buy | China, shifting to Vietnam | 20 to 80 |
-| l | Athletic Footwear and Apparel | Team Jerseys | 6 | Buy | China, shifting to Vietnam | 30 to 120 |
+| i | Athletic Footwear and Apparel | Training Shoes | 6 | Buy | China, Vietnam and Indonesia | 60 to 150 |
+| j | Athletic Footwear and Apparel | Cleats | 6 | Buy | China and Vietnam | 50 to 200 |
+| k | Athletic Footwear and Apparel | Activewear | 10 | Buy | China and Vietnam | 20 to 80 |
+| l | Athletic Footwear and Apparel | Team Jerseys | 6 | Buy | China and Vietnam | 30 to 120 |
 
-a. The catalogue holds 92 products in 12 categories and 4 product departments, plus the 12 raw materials in section 5.2. Every product is sold for the full 144 months.
+a. The catalogue holds 92 products in 12 categories and 4 product departments, plus the 12 raw materials in section 5.2. Every product is sold for the full 120 months.
 
-b. The 2019 prices come from public retail price levels (section 17) and make 2019 the anchor year. Prices for 2014 to 2018 and for 2020 to 2025 follow from the anchor through the price indexes in section 6.7.
+b. The 2019 prices come from rough public retail price levels (section 17) and serve as simple anchor values. Prices for 2010 to 2018 follow from those anchors using the synthetic price drift in section 6.7.
 
 c. Strength equipment is priced by weight, as the market prices strength equipment, so a 50 lb dumbbell costs about twice a 25 lb dumbbell.
 
@@ -138,8 +138,8 @@ a. The plant buys twelve raw materials, from US and foreign suppliers:
 
 | # | Raw material | Unit | Used for | Supplier country | Price in 2019 (US dollars) | Note |
 |---|---|---|---|---|---|---|
-| a | Cast iron castings | KG | Dumbbell heads, kettlebells, plate blanks | China and India | 0.90 to 1.20 per KG | Imported; Chinese castings carry Section 301 duties from 2018 (section 6.10) |
-| b | Steel bar | KG | Dumbbell handles, barbell shafts | US | 1.00 to 1.40 per KG | Bought from US mills; the US steel price rose after the 2018 steel tariffs and spiked in 2021 |
+| a | Cast iron castings | KG | Dumbbell heads, kettlebells, plate blanks | China and India | 0.90 to 1.20 per KG | Imported |
+| b | Steel bar | KG | Dumbbell handles, barbell shafts | US | 1.00 to 1.40 per KG | Bought from US mills |
 | c | Steel tube | KG | Bench and rack frames | US | 1.10 to 1.50 per KG | Bought from US mills |
 | d | Steel plate | KG | Rack brackets and bases | US | 0.90 to 1.30 per KG | Bought from US mills |
 | e | Natural rubber compound | KG | Rubber hex dumbbells, bumper plates | Thailand and Malaysia | 2.00 to 2.60 per KG | The United States grows no natural rubber commercially, so all natural rubber is imported |
@@ -151,7 +151,7 @@ a. The plant buys twelve raw materials, from US and foreign suppliers:
 | k | Hardware kit (bolts, nuts and pins) | EA | Benches and racks | Taiwan | 4.00 to 10.00 per EA | |
 | l | Packaging box | EA | Every made product | US | 1.50 to 6.00 per EA, by size | |
 
-b. The 2019 prices are the team's anchors, set from public commodity and industrial price levels, and are recorded with the supplier and country of each raw material in the `config/raw_material_prices.csv` file.
+b. The 2019 prices are simple anchor values recorded in the `config/raw_materials.csv` file.
 
 c. Each made product has a one-level bill of materials of three to six raw materials. Examples:
 
@@ -166,9 +166,9 @@ c. Each made product has a one-level bill of materials of three to six raw mater
 
 a. Purchase prices from foreign suppliers are quoted delivered duty paid (DDP): the supplier's price includes ocean freight to the receiving site and any import duty, in US dollars. A DDP price is the full landed cost, so the purchase order price and the invoice price carry every cost change.
 
-b. In 2019, the landed cost of a bought product falls between 45 and 60 percent of the list price for imported products and between 55 and 65 percent for US products, in line with the cost ratios DataCo implies (section 12, row h).
+b. In 2019, the landed cost of a bought product falls between 45 and 60 percent of the list price for imported products and between 55 and 65 percent for US products.
 
-c. Cardio machines and team-sports equipment have two approved suppliers each, one preferred; footwear, apparel and accessories have one supplier each until the sourcing shift in section 6.10 adds a second.
+c. Cardio machines and team-sports equipment have two approved suppliers each, one preferred; footwear, apparel and accessories have one preferred supplier each, with optional secondary suppliers kept static across the period.
 
 ### 5.4 Set the cost of made products
 
@@ -176,7 +176,7 @@ a. The cost of a made product is the raw materials issued, valued at moving weig
 
 b. In 2019, raw materials make 20 to 30 percent of the list price and conversion cost 20 to 25 percent, so the full cost of a made product falls between 40 and 55 percent of the list price. Iron is cheap by weight; most of the cost of a dumbbell is shaping, coating, labor and freight, as in the real market.
 
-c. The conversion cost per unit moves with the manufacturing wage index in section 6.7. The production output movement in `inv.inventory_transaction` is valued at the issued material value plus conversion cost, divided by the good quantity, so scrap raises the unit cost.
+c. The conversion cost per unit moves with the synthetic wage drift in section 6.7. The production output movement in `inv.inventory_transaction` is valued at the issued material value plus conversion cost, divided by the good quantity, so scrap raises the unit cost.
 
 ## 6. Generate demand
 
@@ -184,19 +184,19 @@ c. The conversion cost per unit moves with the manufacturing wage index in secti
 
 ### 6.1 Define balanced demand
 
-a. Every month from 2014-01 to 2025-12 has orders, and no month falls below 60 percent of the average of the same calendar month in the other years, except during the events in section 6.6.
+a. Every month from 2010-01 to 2019-12 has orders, and no month falls below 60 percent of the average of the same calendar month in the other years.
 
 b. Every state receives orders in proportion to the state's population share, plus or minus one percentage point, before the regional preferences in section 6.5.
 
-c. Every product has at least 10 order lines in every month outside the pandemic period (2020-03 to 2021-06), and no product exceeds 5 percent of total revenue. Expensive products, such as cardio machines, get lower order weights so the revenue cap holds.
+c. Every product has at least 10 order lines in every month, and no product exceeds 5 percent of total revenue. Expensive products, such as cardio machines, get lower order weights so the revenue cap holds.
 
 d. Balanced never means uniform. Categories, seasons, regions and segments differ, as section 6.3 to section 6.5 define, so the dashboards have real differences to show.
 
 ### 6.2 Set volume and growth
 
-a. Baseline volume is 5,000 order lines a month in 2014.
+a. Baseline volume is 5,000 order lines a month in 2010.
 
-b. Baseline volume grows 4 percent a year, which reaches about 7,700 order lines a month in 2025 before events.
+b. Baseline volume grows 4 percent a year, which reaches about 7,100 order lines a month in 2019.
 
 c. Random noise of plus or minus 8 percent is applied to each product and month, so no two years repeat exactly.
 
@@ -221,7 +221,7 @@ The monthly index of every category is held in the `config/seasonality.csv` file
 | b | BUSINESS | Gyms, corporate wellness programs and sports retailers | 25 percent | 2 to 6 | 2 to 20 | Pays within 30 days |
 | c | INSTITUTION | Schools, colleges and youth sports clubs | 15 percent | 2 to 8 | 5 to 40 | Pays within 30 days |
 
-a. About 80,000 customers are created over the 12 years. New customers arrive every month; existing customers order again at a rate that is higher for businesses and institutions than for consumers.
+a. About 65,000 customers are created over the 10 years. New customers arrive every month; existing customers order again at a rate that is higher for businesses and institutions than for consumers.
 
 b. Institutions buy mostly team-sports products and jerseys, and their orders follow the school sports calendar. Businesses buy mostly strength and cardio equipment.
 
@@ -235,46 +235,27 @@ b. All other categories follow population share only.
 
 c. The multipliers are held in the `config/regional_preference.csv` file.
 
-### 6.6 Apply the events
+### 6.6 Apply the events (removed from scope)
 
-| # | Event | Setting in `config/events.yaml` | Period | Effect |
-|---|---|---|---|---|
-| a | Pandemic | `pandemic` | 2020-01 to 2022-12 | Asian suppliers shut down, then the US lockdown closes the plant and stops orders from gyms, schools and clubs. Consumers rush to buy home-fitness equipment that the company cannot make or restock, while team-sports stock bought for the spring season sits in the DCs. Fitness demand stays high through 2021 and falls in 2022, which leaves excess fitness stock. The full timeline is in section 6.9 |
-| b | Supply disruption | `supply_disruption` | 2021-03 to 2022-09 | Lead times from Asian suppliers double (from about 45 to about 90 days) and on-time delivery falls from about 90 to about 55 percent; US supplier lead times rise by 30 percent. Freight and supplier price increases come from the published indexes (section 6.7), not from this setting |
-| c | Inflation | `inflation` | 2021-01 to 2023-12 | Costs follow the published indexes of section 6.7 straight away, while list prices follow at the next January or July change, which squeezes margin. Switching the setting off replaces the 2021 to 2023 index values with the average growth of 2014 to 2019 |
-| d | Tariffs and sourcing shift | `tariffs` | 2018-03 to 2025-12 | Import duties on Chinese goods from 2018 and the new 2025 duties raise the DDP prices of imports; purchasing moves from Chinese to Vietnamese and Indonesian suppliers. The full rules are in section 6.10 |
+No macro events (`pandemic`, `supply_disruption`, `inflation` or `tariffs`) are simulated in this release. Removing external shocks keeps `dfgen` simple, eliminates regulatory and macroeconomic lookup work, and gives the data engineering and AI/ML stages a clean, realistic 10-year baseline with seasonality, noise and operational exceptions.
 
-Setting any event to `false` regenerates the same history without the event, which allows a comparison with a steady business.
+### 6.7 Move prices with simple synthetic drift
 
-### 6.7 Move prices with published price indexes
+a. Prices start from the 2019 anchor values in section 5 and move month by month across 2009-01 to 2019-12 using deterministic synthetic drift (steady annual inflation of roughly 2 to 3 percent) plus mild random noise, generated from the run seed. No external price index files are downloaded or required.
 
-a. Every price moves month by month with a published US price index. The price in a month equals the 2019 anchor price times the index value of the month, divided by the 2019 average of the index.
-
-| # | Price | Published index |
+| # | Price group | Typical annual drift |
 |---|---|---|
-| a | List prices of fitness and team-sports products | Consumer Price Index (CPI-U), sporting goods |
-| b | List prices of footwear | CPI-U, footwear |
-| c | List prices of activewear and jerseys | CPI-U, apparel |
-| d | Purchase prices of products from US suppliers | Producer Price Index (PPI), sporting and athletic goods manufacturing (FRED series `PCU339920339920`) |
-| e | Purchase prices of products from Asian suppliers, before duty and freight | Import price index, imports from China |
-| f | Steel bar, steel tube and steel plate | PPI, steel mill products |
-| g | Cast iron castings, before duty and freight | PPI, gray and ductile iron foundries |
-| h | Natural rubber compound, before freight | Global price of natural rubber, monthly (IMF primary commodity prices, through FRED) |
-| i | Urethane, foam, vinyl upholstery and powder coat | PPI, plastics materials and resins |
-| j | Bearings and hardware kits | PPI, bolts, nuts, screws, rivets and washers |
-| k | Packaging boxes | PPI, corrugated and solid fiber boxes |
-| l | Ocean freight inside DDP prices of imports | Container freight rate, Shanghai to Los Angeles (Drewry, published monthly by the US Bureau of Transportation Statistics from 2020; earlier months from the same index's history) |
-| m | Outbound freight rates in `ref.freight_rate` | PPI, general freight trucking, long distance truckload (FRED series `PCU484121484121`) |
-| n | Salaries and conversion cost | Average hourly earnings, manufacturing (BLS Current Employment Statistics) |
-| o | Rent, utilities and other operating expenses | CPI-U, all items |
+| a | Selling list prices (fitness, team sports, footwear and apparel) | About 2 percent per year |
+| b | Product and raw-material purchase costs | About 2 to 3 percent per year, with small monthly commodity noise |
+| c | Outbound freight rates in `ref.freight_rate` | About 2.5 percent per year |
+| d | Salaries and conversion cost | About 2.5 percent per year |
+| e | Rent, utilities and other operating expenses | About 2 percent per year |
 
-b. Each index is used as published, so the 2018 tariff effects, the 2021 steel spike (US hot-rolled coil rose from about 437 US dollars per short ton in August 2020 to about 1,955 in September 2021), the 2021 freight surge and the 2022 inflation reach the company's costs as the same events reached the real market.
+b. List prices change twice a year, in January and July. Supplier prices in `proc.supplier_item` change every quarter. Raw-material prices change every month.
 
-c. List prices change twice a year, in January and July, from the selling indexes of the previous six months; the lag is what squeezes margin when costs jump. Supplier prices in `proc.supplier_item` change every quarter. Raw-material prices change every month.
+c. Each supplier's price differs from the baseline price by a fixed random amount of plus or minus 3 percent, so suppliers of the same item are not identical.
 
-d. Each supplier's price differs from the index price by a fixed random amount of plus or minus 3 percent, so suppliers of the same item are not identical.
-
-e. `dfgen` downloads every index into `data/raw/prices/` and records the source, series identifier and download date in the manifest. The exact series identifiers that the table names only in words are looked up on FRED and the BLS site when the generator is built, and recorded in the `config/price_indexes.csv` file.
+d. Because price drift is generated inside `dfgen` from `config/dfgen.yaml`, every run works offline with no network call and no external CSV series to maintain.
 
 ### 6.8 Set discounts and order outcomes
 
@@ -282,53 +263,17 @@ a. Consumers receive a discount on 40 percent of lines, between 5 and 20 percent
 
 b. About 2 percent of orders are canceled and about 1 percent are flagged as suspected fraud, consumers only. Canceled and suspected-fraud orders never ship.
 
-c. Orders older than 30 days at the end of the period end as COMPLETE or CLOSED. The open statuses (PENDING, PENDING_PAYMENT, PROCESSING, ON_HOLD and PAYMENT_REVIEW) appear only on orders from the last 30 days of 2025.
+c. Orders older than 30 days at the end of the period end as COMPLETE or CLOSED. The open statuses (PENDING, PENDING_PAYMENT, PROCESSING, ON_HOLD and PAYMENT_REVIEW) appear only on orders from the last 30 days of 2019.
 
-d. Clearance discounts sell off excess stock. When an item at a DC holds more than 120 days of supply at the start of a month, every line of the item that month gets a clearance discount of 25 to 40 percent instead of the normal discount. The rule runs in every month, but the pandemic makes the rule fire mostly for team-sports products in the second half of 2020 and for strength and cardio products in the second half of 2022.
+d. Clearance discounts sell off excess stock. When an item at a DC holds more than 120 days of supply at the start of a month, every line of the item that month gets a clearance discount of 25 to 40 percent instead of the normal discount. The rule runs in every month and fires naturally whenever seasonal or over-ordered stock exceeds 120 days of supply.
 
-### 6.9 Follow the pandemic timeline
+### 6.9 Pandemic timeline (removed from scope)
 
-The `pandemic` setting follows the real 2020 timeline in the United States. The lockdown dates follow the published Ohio orders, where the plant sits, and are checked against the published orders before the generator is built. The multipliers scale normal demand, after growth and seasonality; 1.0 means no change.
+The pandemic timeline from the 2014 to 2025 draft is removed because the project focuses on 2010 to 2019 pre-COVID data without macro shocks.
 
-| # | Phase | Dates | What is closed | Demand from businesses and institutions | Consumer demand | Supply and operations |
-|---|---|---|---|---|---|---|
-| a | Asian factories shut | 2020-01-27 to 2020-03-15 | Asian supplier factories, after the Lunar New Year | Normal | Normal | Asian suppliers ship nothing; purchase orders already placed arrive 45 to 60 days late |
-| b | Lockdown | 2020-03-16 to 2020-05-03 | Gyms, schools, youth sports clubs and sports seasons; the plant from 2020-03-23 | 0.1 | Strength equipment 4.0, cardio machines 3.0, fitness accessories 3.0, team sports 0.2, training shoes and activewear 0.5, cleats and jerseys 0.2 | The plant starts no production order and accepts no raw-material delivery. DCs stay open as essential operations, but handling takes 2 extra days and carriers take 1 extra day. Procurement cancels open purchase order lines for team sports, cleats and jerseys that have not shipped, but goods already in transit still arrive |
-| c | Reopening with limits | 2020-05-04 to 2020-08-31 | Schools and most team sports | Businesses 0.4, institutions 0.2 | Strength equipment 3.5, cardio machines 2.5, fitness accessories 1.5, team sports 0.5, training shoes and activewear 1.1, cleats and jerseys 0.4 | The plant reopens at 50 percent capacity in May and 75 percent in June and July. Asian lead times stay 30 days longer than normal. Every fitness purchase order and transfer is expedited |
-| d | Second half of 2020 | 2020-09-01 to 2020-12-31 | Many school sports seasons are delayed | Businesses 0.6, institutions 0.4 | Strength equipment 3.0, cardio machines 2.5, fitness accessories 1.5, team sports 0.6, footwear and apparel 1.0 | The plant runs at full capacity but cannot catch up with fitness demand; backorders stay high |
-| e | Recovery | 2021-01-01 to 2021-12-31 | Nothing | Businesses 0.8 rising to 1.0 by July, institutions 0.7 rising to 1.0 by July | Strength equipment 1.5, cardio machines 1.4, fitness accessories 1.2, team sports 0.9 rising to 1.0 by July | Reorder points, raised by the high 2020 and 2021 demand, lead the company to over-order fitness products |
-| f | Fitness slump | 2022-01-01 to 2022-12-31 | Nothing | 1.0 | Strength equipment and cardio machines 0.8, everything else 1.0 | Fitness stock ordered in 2021 arrives into falling demand and becomes excess stock |
+### 6.10 Tariffs and sourcing shift (removed from scope)
 
-**What the data shows as a result:**
-
-a. **Sales fall even though fitness orders soar.** Shipped revenue in the second quarter of 2020 falls 30 to 50 percent below the second quarter of 2019. Businesses and institutions stop buying, team-sports demand collapses, and strength equipment cannot ship because the plant is closed and DC stock sells out within two to three weeks.
-
-b. **Customers wait and cancel.** Strength-equipment orders pile up as backorders; many wait past 21 days and are canceled, and the orders that ship arrive late.
-
-c. **The DCs fill with the wrong products.** Team-sports, cleat and jersey stock bought in January and February for the spring season, plus goods still in transit, sits unsold; days of supply for team sports rise far above normal, and clearance discounts follow from July 2020.
-
-d. **Manufacturing stops, then struggles.** No production order starts during the lockdown, and capacity limits after reopening keep strength equipment short for the rest of 2020.
-
-e. **Costs keep running.** Rent and utilities continue during the lockdown, so operating expenses fall far less than revenue (section 8, item c).
-
-f. **The slump of 2022 repeats the pattern in reverse.** Fitness stock ordered during the boom becomes excess stock, with clearance discounts on strength and cardio products in the second half of 2022.
-
-### 6.10 Apply tariffs and the shift away from China
-
-The `tariffs` setting adds import duties to the DDP prices of imported raw materials and products, and moves purchasing away from China over time.
-
-| # | Measure | Effective | Effect on the company |
-|---|---|---|---|
-| a | Section 232 duty on imported steel, 25 percent (Proclamation 9705) | 2018-03-23 | The plant buys steel from US mills and pays no duty, but the US steel price rises, which the steel index in section 6.7 already carries |
-| b | Section 301 duties on Chinese goods, lists 1 to 3 | 2018-07-06 to 2018-09-24, 10 percent rising to 25 percent for list 3 on 2019-05-10 | Duty is added to the DDP price of every Chinese product or raw material whose tariff heading is on lists 1 to 3 |
-| c | Section 301 duties on Chinese goods, list 4A | 2019-09-01 at 15 percent, cut to 7.5 percent on 2020-02-14 | Duty is added for headings on list 4A |
-| d | New duties of 2025 on Chinese goods and on most other countries, and the rise of the Section 232 steel duty to 50 percent | From 2025-02 | Duty rises on imports from China and, at lower rates, from Vietnam, Indonesia, India, Thailand, Malaysia, Taiwan, Japan and Germany |
-
-a. The duty rate of each imported item in each period is held in the `config/tariffs.csv` file, by country of origin and tariff heading. Every rate and date is taken from the official notices (Federal Register, USTR and CBP) when the generator is built. Published sources disagree on whether exercise equipment fell on list 3 or list 4A, so the list is decided by each product's tariff heading, never by category.
-
-b. From 2019, new supplier approvals move footwear, apparel, cleats, jerseys and fitness accessories from Chinese to Vietnamese and Indonesian suppliers. China's share of purchases from Asian product suppliers falls from about 75 percent in 2018 to about 40 percent in 2025. Cardio machines stay with Chinese and Taiwanese suppliers.
-
-c. Switching the setting off removes every duty and keeps the 2018 supplier mix for the whole period.
+Import duties (Section 232 and Section 301) and forced China-to-Vietnam/Indonesia supplier migrations are removed so the team does not spend time researching tariff schedules or regulatory notices. Suppliers stay active across the 2010 to 2019 window with realistic country mix, lead times and on-time delivery rates.
 
 ## 7. Generate supply, stock and manufacturing
 
@@ -344,13 +289,13 @@ c. When the DC is short, the order waits as a backorder until stock arrives. An 
 
 d. Promised days per shipping mode follow DataCo: Standard Class 4, Second Class 2, First Class 1 and Same Day 0. Actual days are the backorder wait plus handling plus transit, and transit depends on the mode and the distance band.
 
-e. Without stockouts, about 8 percent of shipments arrive late. The share rises during the events, with a target of 20 to 30 percent from April 2020 to mid-2021 for strength equipment.
+e. Without stockouts, about 8 percent of shipments arrive late. Because backorders happen mostly around seasonal transitions, the normal-period late share sits inside 5 to 12 percent across 2010 to 2019.
 
 f. Shipping-mode shares follow DataCo: Standard Class 60 percent, Second Class 19 percent, First Class 15 percent and Same Day 6 percent.
 
 ### 7.2 Replenish the DCs
 
-a. Each item at each DC has a reorder point and a reorder quantity. The reorder point is the average daily demand of the last 90 days times the lead time, plus safety stock of 14 days of demand. Reorder points are recalculated at the start of every quarter, which is why a sudden demand shock overwhelms them.
+a. Each item at each DC has a reorder point and a reorder quantity. The reorder point is the planned daily demand times the lead time, plus safety stock of 14 days of planned demand. The planned daily demand is the average of the last 90 days, adjusted from the second year on by last year's seasonal pattern (the ratio of the coming 90 days to the trailing 90 days a year earlier). Reorder points are recalculated at the start of every quarter. Normal seasons are therefore planned for, but a sudden demand shock that last year did not have overwhelms the reorder points, and the year after a shock the plan overstocks.
 
 b. A bought product below the reorder point at a DC triggers a purchase order to the preferred supplier, delivered straight to the DC.
 
@@ -360,7 +305,7 @@ d. When a DC has a backorder, the purchase order or transfer is expedited, with 
 
 ### 7.3 Run procurement
 
-a. About 36 suppliers: 5 US raw-material suppliers (two steel mills, a foam and vinyl supplier, a powder coat supplier and a packaging supplier), 6 foreign raw-material suppliers (cast iron castings from China and India, natural rubber from Thailand and Malaysia, hardware from Taiwan and bearings from Japan), 10 US product suppliers and about 15 Asian product suppliers (China, Taiwan, Vietnam and Indonesia, with Vietnamese and Indonesian suppliers added from 2019 under section 6.10).
+a. About 36 suppliers: 5 US raw-material suppliers (two steel mills, a foam and vinyl supplier, a powder coat supplier and a packaging supplier), 7 foreign raw-material suppliers (cast iron castings from China and India, natural rubber from Thailand and Malaysia, hardware from Taiwan, bearings from Japan and urethane from Germany), 10 US product suppliers and about 13 Asian product suppliers (China, Taiwan, Vietnam and Indonesia).
 
 b. Normal lead times are 7 to 14 days for US suppliers and 35 to 60 days for foreign suppliers, whose goods travel by sea. Normal on-time delivery is about 92 percent for US suppliers and about 85 percent for foreign suppliers.
 
@@ -390,7 +335,7 @@ a. Stock never goes negative at any site on any day.
 
 b. Every receipt, issue, production output, transfer and shipment writes one inventory movement, valued at moving weighted average cost.
 
-c. Opening stock on 2013-12-31 equals 45 days of expected demand for every item at every site that stocks the item.
+c. Opening stock on 2009-12-31 equals 45 days of expected demand for every item at every site that stocks the item.
 
 ## 8. Generate money
 
@@ -400,11 +345,11 @@ a. **Customer invoices.** Every shipped order gets one invoice on the ship date.
 
 b. **Supplier invoices and payments** follow section 7.3, items e and f.
 
-c. **Operating expenses.** Each department records SALARIES, RENT, UTILITIES and OTHER every month, growing with headcount (in line with volume) and with CPI. During the pandemic lockdown (section 6.9, row b), Manufacturing salaries fall 60 percent and Warehouse and Inventory salaries 20 percent because of furloughs, OTHER falls 50 percent in every department, and RENT and UTILITIES continue unchanged.
+c. **Operating expenses.** Each department records SALARIES, RENT, UTILITIES and OTHER every month, growing with headcount (in line with volume) and the synthetic expense drift in section 6.7.
 
-d. **Budgets.** Each department has a monthly OPERATING budget, and Procurement also has a monthly PURCHASING budget. Each year's budget equals the previous year's actual spending plus a planned increase of 3 to 6 percent, so the 2020 to 2022 events create large differences between budget and actual.
+d. **Budgets.** Each department has a monthly OPERATING budget, and Procurement also has a monthly PURCHASING budget. Each year's budget equals the previous year's actual spending plus a planned increase of 3 to 6 percent, producing natural budget-versus-actual variance from demand noise, seasonality and operational exceptions.
 
-e. **Freight.** Each shipment's freight cost is the quantity times the rate for the shipping mode and distance band; the rates move with the trucking index in section 6.7. Heavy strength equipment is charged by weight: one unit counts as one unit per 10 KG of shipping weight. Weights live in the `config/catalogue.csv` file, not in the database, because only the freight calculation uses them.
+e. **Freight.** Each shipment's freight cost is the quantity times the rate for the shipping mode and distance band; the rates move with the synthetic freight drift in section 6.7. Heavy strength equipment is charged by weight: one unit counts as one unit per 10 KG of shipping weight. Weights live in the `config/catalogue.csv` file, not in the database, because only the freight calculation uses them.
 
 ## 9. Write the two outputs of every run
 
@@ -476,21 +421,21 @@ b. Business exceptions (late deliveries, backorders, stockouts, invoice quantity
 
 **Purpose:** size the data for SQL Server, the ETL and Power BI.
 
-| # | Table group | Rows over 12 years (estimate) |
+| # | Table group | Rows over 10 years (estimate) |
 |---|---|---|
-| a | Customers | About 80,000 |
-| b | Sales orders and shipments | About 330,000 each |
-| c | Sales order lines | About 900,000 |
-| d | Customer invoices and receipts | About 320,000 each |
-| e | Purchase orders | About 18,000, with about 50,000 lines |
-| f | Goods receipts | About 21,000, with about 58,000 lines |
-| g | Supplier invoices and payments | About 18,000 each, with about 52,000 invoice lines |
-| h | Production orders | About 6,300, with about 25,000 material issues |
-| i | Stock transfers | About 25,000 |
-| j | Inventory movements | About 1,050,000 |
-| k | Budgets and operating expenses | About 1,000 and about 3,500 |
+| a | Customers | About 65,000 |
+| b | Sales orders and shipments | About 250,000 each |
+| c | Sales order lines | About 720,000 |
+| d | Customer invoices and receipts | About 240,000 each |
+| e | Purchase orders | About 9,000, with about 10,500 lines |
+| f | Goods receipts | About 10,500, with about 11,500 lines |
+| g | Supplier invoices and payments | About 9,000 each, with about 11,000 invoice lines |
+| h | Production orders | About 5,000, with about 20,000 material issues |
+| i | Stock transfers | About 3,500 |
+| j | Inventory movements | About 700,000 |
+| k | Budgets and operating expenses | About 840 and about 2,900 |
 
-The estimates are checked against the first full run and corrected in the next version of the plan.
+The estimates scale the 12-year slice A rehearsal measurements to 10 years and are checked again on the first full 2010 to 2019 run.
 
 ## 12. List the DataCo calibration figures
 
@@ -505,9 +450,9 @@ The estimates are checked against the first full run and corrected in the next v
 | e | Units per line | 1 unit on 54.9 percent of lines, then 2 to 5 units at 11.3 percent each | Adopt for consumers; larger quantities for businesses and institutions (section 6.4) |
 | f | Discount rates | 18 fixed rates from 0 to 25 percent, each on 5.6 percent of lines | Replace with the segment rules in section 6.8, item a |
 | g | Customer segments | Consumer 51.9, Corporate 30.2, Home Office 17.9 percent | Adjust to CONSUMER 60, BUSINESS 25, INSTITUTION 15 percent for a fitness and team-sports company |
-| h | Cost as a share of price | Median implied cost between 60 and 76 percent of price by product | Adopt as the range for bought products and bills of materials (section 5.2 and section 5.3) |
+| h | Cost as a share of price | Median implied cost per product between 71.0 and 75.3 percent of price (10th to 90th percentile), 64.3 to 86.2 percent at the extremes | Replace: the generator sets landed cost and made-product cost from real price levels (section 5.3 and section 5.4), which gives cost shares of 40 to 65 percent, typical of sporting goods |
 | i | Canceled and suspected-fraud orders | 2.1 and 2.3 percent of orders | Adopt about 2 and about 1 percent (section 6.8, item b) |
-| j | Product concentration | Ten products bring 95 percent of sales | Replace with the balance rule in section 6.1, item c |
+| j | Product concentration | Ten products bring 94.8 percent of sales from 2015-01 to 2017-09, and 90.0 percent over the whole file | Replace with the balance rule in section 6.1, item c |
 
 ## 13. Verify a run
 
@@ -519,27 +464,27 @@ b. Every foreign key in the truth dataset resolves to an existing row.
 
 c. Stock never goes negative, and for every item, site and month, opening stock plus movements equals closing stock.
 
-d. Every month from 2014-01 to 2025-12 has orders, every product has at least 10 order lines in every month outside 2020-03 to 2021-06, and no product exceeds 5 percent of revenue.
+d. Every month from 2010-01 to 2019-12 has orders, every product has at least 10 order lines in every month, and no product exceeds 5 percent of revenue.
 
 e. State order shares are within one percentage point of population share before regional preferences.
 
-f. With `pandemic` on, strength-equipment order lines from April to December 2020 are at least 2.5 times the same months of 2019.
+f. Not applicable in the 2010 to 2019 scope (removed with the pandemic event).
 
 g. Business exception rates in the truth fall within one percentage point of the targets in section 7.3, item f.
 
 h. For every data-quality issue, the number of rows in `dq_issue_log.csv` is within 10 percent of the configured rate, and every logged row exists in the extracts.
 
-i. With `pandemic` on, no production order has an actual start date from 2020-03-23 to 2020-05-03, and the plant receives no raw material in the same period.
+i. Not applicable in the 2010 to 2019 scope (removed with the pandemic event).
 
-j. With `pandemic` on, shipped revenue in the second quarter of 2020 is 30 to 50 percent below the second quarter of 2019.
+j. Not applicable in the 2010 to 2019 scope (removed with the pandemic event).
 
-k. With `pandemic` on, at least 15 percent of strength-equipment orders placed from April to June 2020 are canceled after waiting, and team-sports days of supply at the end of May 2020 are at least twice the value at the end of May 2019.
+k. Not applicable in the 2010 to 2019 scope (removed with the pandemic event).
 
 l. Every product's average list price in 2019 falls inside the 2019 range of section 5.1, and every raw material's average 2019 price falls inside the range of section 5.2.
 
-m. For every raw material and every month, the purchase price divided by the 2019 anchor equals the index ratio of section 6.7, plus duty where `tariffs` is on, within the supplier difference of plus or minus 3 percent.
+m. For every raw material and every month, the purchase price divided by the 2019 anchor equals the synthetic drift ratio of section 6.7 within the supplier difference of plus or minus 3 percent.
 
-n. Gross margin by product department and year stays between 30 and 55 percent outside 2020 to 2022.
+n. Gross margin by product department and year stays between 30 and 55 percent across all years 2010 to 2019.
 
 ## 14. List the documents that change once the team agrees
 
@@ -548,7 +493,7 @@ n. Gross margin by product department and year stays between 30 and 55 percent o
 | # | Document | Change |
 |---|---|---|
 | a | [dataco_us_adaptation_plan.md](dataco_us_adaptation_plan.md) | Superseded by the plan; kept for the record of the DataCo findings |
-| b | [business_requirements.md](../requirements/business_requirements.md) | Company description (section 2.1), data sources (section 8), activity dates 2014-01-01 to 2025-12-31, BR-03 trend range, synthetic-data limitations (section 12) |
+| b | [business_requirements.md](../requirements/business_requirements.md) | Company description (section 2.1), data sources (section 8), activity dates 2010-01-01 to 2019-12-31, BR-03 trend range, synthetic-data limitations (section 12) |
 | c | [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) | The DataCo source mapping is replaced by the mapping from the three source extracts to `DF_ERP` |
 | d | [erp_data_model.md](../data-model/erp_data_model.md) | `sales.customer.segment` codes become CONSUMER, BUSINESS and INSTITUTION; the customer payment rule follows; the decision on the 14 proposed attribute removals is taken with the issue list in section 10 in view |
 | e | `PROJECT_PLAN.md` | `DF_ERP` is loaded by the ETL from the source extracts, not written directly by `dfgen`; `dfgen` scope, outputs and settings follow the plan |
@@ -559,13 +504,14 @@ n. Gross margin by product department and year stays between 30 and 55 percent o
 
 | # | Item | Reason |
 |---|---|---|
-| a | Product launches and discontinuations during the 12 years | Every product sells for the full period, which keeps forecasting fair |
+| a | Product launches and discontinuations during the 10 years | Every product sells for the full period, which keeps forecasting fair |
 | b | Customer returns | Not in the data model of the first release |
 | c | Shipping from a second DC when the nearest DC is short | Backorders are enough for the first release |
-| d | Events other than the four in section 6.6 | Four events give the story without hiding the baseline |
+| d | External macro events (COVID-19, tariffs, supply disruptions, inflation spikes, forced sourcing shifts) | Keeps the dataset simple and focused on data engineering and AI/ML learning rather than modeling real-world macroeconomics |
 | e | Sales outside the United States | The company sells only in the United States |
-| f | A plant capacity table | Capacity limits after the lockdown are a `dfgen` setting; the data model stores no capacity records until the future-scope work-center tables exist |
-| g | Layoff, government relief and write-off records | The pandemic shows in demand, supply, stock, discounts and expenses; finance stays light |
+| f | A plant capacity table | The data model stores no capacity records until future-scope work-center tables exist |
+| g | Years 2020 to 2025 | Excluded to keep the first release compact and pre-pandemic |
+| h | Downloaded external price indexes (FRED/BLS/BTS) and tariff schedules (Federal Register/USTR) | Replaced by simple synthetic price drift generated offline from `config/dfgen.yaml` |
 | h | Foreign currencies, and separate freight, customs broker and duty records for imports | Every foreign supplier quotes delivered duty paid prices in US dollars (section 5.3), so the landed cost sits in the purchase price |
 
 ## 16. List the open points for team review
@@ -578,8 +524,7 @@ n. Gross margin by product department and year stays between 30 and 55 percent o
 | d | Customer segments | CONSUMER, BUSINESS and INSTITUTION | Supply chain lead and finance lead |
 | e | Three-way match exception rates | 3, 4 and 0.5 percent (section 7.3, item f) | Procurement lead and finance lead |
 | f | Data-quality issue list and rates | Section 10 | All leads |
-| g | Price index series identifiers and 2019 price anchors | Looked up on FRED and the BLS site, and the anchors checked against current retail and commodity references, before the generator is built | Finance lead and procurement lead |
-| h | Tariff rates and dates | Taken from the official notices into `config/tariffs.csv` before the generator is built | Procurement lead |
+| g | Synthetic price drift rates and 2019 price anchors | Simple annual drift defaults (section 6.7) and rough 2019 anchor checks only; no external series lookup | Finance lead and procurement lead |
 
 ## 17. List the reference sources
 
@@ -589,20 +534,4 @@ b. US Census Bureau, state population estimates: https://www.census.gov/data/tab
 
 c. US Census Bureau, census regions and divisions of the United States: https://www.census.gov/geographies/reference-maps/2010/geo/2010-census-regions-and-divisions-of-the-united-states.html
 
-d. US Bureau of Labor Statistics, Consumer Price Index: https://www.bls.gov/cpi/
-
-e. Federal Reserve Bank of St. Louis (FRED), Producer Price Index by industry, sporting and athletic goods manufacturing: https://fred.stlouisfed.org/series/PCU339920339920
-
-f. US Bureau of Transportation Statistics, freight rates for a 40-foot container from Asia to the United States: https://www.bts.gov/browse-statistical-products-and-data/info-gallery/freight-rates-dollars-40-foot-container-east
-
-g. Proclamation 9705, adjusting imports of steel into the United States (Section 232), Federal Register, 2018-03-15: https://www.govinfo.gov/content/pkg/FR-2018-03-15/pdf/2018-05478.pdf
-
-h. Office of the United States Trade Representative, Section 301 investigation of China, tariff actions and lists: https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions
-
-i. US International Trade Commission, economic impact of Section 232 and 301 tariffs on US industries (publication 5405): https://www.usitc.gov/publications/332/pub5405.pdf
-
-j. CRU, steel price indexes, for the 2020 to 2021 US hot-rolled coil prices: https://www.crugroup.com/en/data/prices-and-indices/steel-prices/the-cru/
-
-k. Natural rubber prices and the main exporting countries: https://agri.markets/natural-rubber
-
-l. Retail price levels used for the 2019 anchors: home gym equipment pricing trends, https://www.garagegymreviews.com/home-gym-equipment-pricing-trends; home gym costs, https://hydrow.com/blog/how-much-does-a-home-gym-cost/; dumbbell prices per pound, https://powerliftingtechnique.com/cheap-vs-expensive-dumbbells/; youth sports equipment prices, https://www.dickssportinggoods.com/f/youth-sportsequipment-search
+d. Retail price levels used for the rough 2019 anchors: home gym equipment pricing trends, https://www.garagegymreviews.com/home-gym-equipment-pricing-trends; home gym costs, https://hydrow.com/blog/how-much-does-a-home-gym-cost/; dumbbell prices per pound, https://powerliftingtechnique.com/cheap-vs-expensive-dumbbells/; youth sports equipment prices, https://www.dickssportinggoods.com/f/youth-sportsequipment-search

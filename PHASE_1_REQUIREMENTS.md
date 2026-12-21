@@ -2,7 +2,7 @@
 
 | Status | Owner | Days | Depends on |
 |---|---|---|---|
-| Not started | Procurement lead | D1–D4 | Phase 0 profile (make/buy candidates, real-vs-synthetic map) |
+| Docs synced to 2010–2019 synthetic-extract scope (2026-12-19), pending team sign-off | Procurement lead | D1–D4 | Phase 0 DataCo calibration profile |
 
 Part of the [project plan](PROJECT_PLAN.md).
 

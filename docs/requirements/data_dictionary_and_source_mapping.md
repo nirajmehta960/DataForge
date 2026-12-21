@@ -2,7 +2,21 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 2.1 | Proposed, pending team review; DataCo column facts checked against the downloaded file on 2026-12-13 (section 8) | 2026-12-13 | a. [business_requirements.md](business_requirements.md) version 2.0<br>b. [PROJECT_PLAN.md](../../PROJECT_PLAN.md)<br>c. [PHASE_0_SETUP_AND_PROFILING.md](../../PHASE_0_SETUP_AND_PROFILING.md) |
+| 2.2 | Updated for fully synthetic 2010 to 2019 source extracts (DataCo sections retained for historical calibration reference only) | 2026-12-19 | a. [business_requirements.md](business_requirements.md) version 2.1<br>b. [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3<br>c. [erp_data_model.md](../data-model/erp_data_model.md) version 0.2<br>d. [PROJECT_PLAN.md](../../PROJECT_PLAN.md) |
+
+> [!NOTE]
+> **Active source mapping (version 2.2):** Every row loaded into `DF_ERP` now comes from the `dfgen` source extracts under `data/generated/extracts/`—never from DataCo. DataCo supplies calibration figures only (`docs/data/dataco_calibration_profile.md`). Sections 1 to 12 below retain the earlier DataCo analysis for historical record.
+
+## 0. Map the active `dfgen` source extracts to `DF_ERP`
+
+| # | Extract folder | Format & quirks | Files written | Target `DF_ERP` tables |
+|---|---|---|---|---|
+| a | `extracts/order_management/` | `ISO-8859-1` (`latin-1`), `MM/DD/YYYY HH:MM` dates, plain numbers; `DQ01`–`DQ06`, `DQ08`–`DQ10`, `DQ12`–`DQ14`, `DQ16`, `DQ17` | 5 CSVs (`customer`, `item`, `sales_order`, `sales_order_line`, `shipment`) | `sales.customer`, `ref.item` (name check only; PWS is master), `sales.sales_order`, `sales.sales_order_line`, `sales.shipment` |
+| b | `extracts/purchasing_warehouse/` | `UTF-8`, `YYYY-MM-DD` dates, plain numbers; `DQ01`, `DQ02`, `DQ05`, `DQ09`, `DQ14`, `DQ15` | 13 CSVs (`item`, `supplier`, `supplier_item`, `purchase_order`, `purchase_order_line`, `goods_receipt`, `goods_receipt_line`, `stock_transfer`, `inventory_transaction`, `item_location_policy`, `bom`, `production_order`, `production_issue`) | `ref.product_department`, `ref.item_category`, `ref.item`, `proc.*`, `inv.*`, `mfg.*` |
+| c | `extracts/accounting/` | `UTF-8`, `DD-Mon-YYYY` dates, currency text (`$14,500.00`, `DQ07`); `DQ01`, `DQ08`, `DQ10`, `DQ11` | 7 CSVs (`supplier_invoice`, `supplier_invoice_line`, `supplier_payment`, `customer_invoice`, `customer_receipt`, `budget`, `operating_expense`) | `fin.*` |
+| d | `extracts/reference/` | `UTF-8`, clean reference CSVs | 8 CSVs (`state`, `location`, `product_department`, `item_category`, `department`, `reason_code`, `service_area`, `freight_rate`) | `ref.*` |
+
+`source_system` values are `OMS`, `PWS`, `ACCT`, and `REF`. Each table is written as one CSV file (33 files total). Snapshot tables (`item`, `supplier`, `supplier_item`) include `snapshot_month` for SCD Type 2 tracking, and `sales_order_line` / `inventory_transaction` include `batch_month` so late-arriving rows (`DQ14`) remain visible.
 
 **Purpose:**
 

@@ -9,4 +9,15 @@ CLAUDE.local.md
 # Data files: downloaded and generated data never enter git; data/manifests/ is committed
 data/*.csv
 data/raw/
-data/generated/
+data/processed/
+data/feature/*
+!data/feature/.gitkeep
+
+# Python and tools
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.env
+.github/modernize/
