@@ -217,6 +217,44 @@ def _fmt_like(sample: str, value: float) -> str:
     return f"${value:,.2f}" if str(sample).startswith("$") else f"{value:.2f}"
 
 
+ACCT_AMOUNTS = {
+    f"{ACCT}/supplier_invoice_line": ["unit_price", "line_amount"],
+    f"{ACCT}/supplier_payment": ["amount"],
+    f"{ACCT}/customer_invoice": ["amount"],
+    f"{ACCT}/customer_receipt": ["amount"],
+    f"{ACCT}/budget": ["budget_amount"],
+    f"{ACCT}/operating_expense": ["amount"],
+}
+WHOLE_COLUMN = "*"
+
+
+def plant_dq07(frames, rate, rng, log) -> None:
+    """Accounting amounts written as currency text, $1,234.56.
+
+    At rate 1.0 the whole column is formatted (the accounting system's export convention), and
+    the log carries one entry per file and column with record_id '*' and a sample value, so the
+    log stays small and later issues can still plant in those cells. Below 1.0 the chosen rows are
+    formatted and logged cell by cell; no random numbers are drawn at 1.0, so the other issues
+    land on the same rows either way.
+    """
+    for key, columns in ACCT_AMOUNTS.items():
+        df = frames[key]
+        whole = rate >= 1.0
+        mask = np.ones(len(df), dtype=bool) if whole else _pick(rng, len(df), rate)
+        for column in columns:
+            target = mask & df[column].ne("").to_numpy()
+            values = [f"${_parse_money(v):,.2f}" for v in df.loc[target, column]]
+            if whole:
+                if not target.any():
+                    continue
+                first = df.index[target][0]
+                before = df.at[first, column]
+                df.loc[target, column] = values
+                _log(log, "DQ07", key, WHOLE_COLUMN, column, before, df.at[first, column])
+            else:
+                _set(frames, key, target, column, values, "DQ07", log)
+
+
 def plant_dq08(frames, rate, rng, log) -> None:
     for key in [f"{OMS}/sales_order_line", f"{ACCT}/supplier_invoice_line"]:
         df = frames[key]
@@ -393,6 +431,7 @@ def plant_dq17(frames, rate, rng, log) -> None:
 
 
 PLANTERS = [
+    ("DQ07", plant_dq07),
     ("DQ02", plant_dq02),
     ("DQ03", plant_dq03),
     ("DQ04", plant_dq04),

@@ -3,6 +3,12 @@
 USE DF_DW;
 GO
 
+-- Month and day names, the weekend flag and day_of_week (1 = Sunday) depend on the session's
+-- language and DATEFIRST. Pin them so every team member's login builds the same dim_date.
+SET LANGUAGE us_english;
+SET DATEFIRST 7;
+GO
+
 -- 1. dim_date (2009-01-01 to 2020-12-31)
 IF NOT EXISTS (SELECT 1 FROM dw.dim_date WHERE date_key = 20090101)
 BEGIN
@@ -94,22 +100,76 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dw.dim_ageing_bucket d WHERE d.ageing_bucket_key = v.k);
 GO
 
--- 3. SCD Type 2 dimensions (initial current load from DF_ERP)
-INSERT INTO dw.dim_item (
+-- 3. SCD Type 2 dimensions
+-- 3a. dim_item: one version per list-price period from DF_ERP.ref.item_price_history (sellable
+--     items); raw materials have no list price and keep a single version. list_price is the
+--     tracked (Type 2) attribute; name, category, department, type and flags are Type 1 and are
+--     overwritten on every version. Facts pick the version whose effective_from..effective_to
+--     range contains the fact date. Re-runnable: versions are matched on (item_id, effective_from).
+;WITH src AS (
+    SELECT
+        i.item_id, i.item_code, i.item_name, c.category_name, pd.product_department_name,
+        i.item_type, i.make_buy_flag, i.unit_of_measure,
+        COALESCE(ph.list_price, i.list_price) AS list_price,
+        i.is_active,
+        COALESCE(ph.effective_from, CAST('2009-12-31' AS DATE)) AS effective_from,
+        COALESCE(ph.effective_to, CAST('9999-12-31' AS DATE)) AS effective_to
+    FROM DF_ERP.ref.item i
+    INNER JOIN DF_ERP.ref.item_category c ON c.category_id = i.category_id
+    INNER JOIN DF_ERP.ref.product_department pd ON pd.product_department_id = c.product_department_id
+    LEFT JOIN DF_ERP.ref.item_price_history ph ON ph.item_id = i.item_id
+)
+MERGE dw.dim_item AS d
+USING src AS s
+    ON d.item_id = s.item_id AND d.effective_from = s.effective_from
+WHEN MATCHED THEN UPDATE SET
+    d.item_code = s.item_code,
+    d.item_name = s.item_name,
+    d.category_name = s.category_name,
+    d.product_department_name = s.product_department_name,
+    d.item_type = s.item_type,
+    d.make_buy_flag = s.make_buy_flag,
+    d.unit_of_measure = s.unit_of_measure,
+    d.list_price = s.list_price,
+    d.is_active = s.is_active,
+    d.effective_to = s.effective_to,
+    d.is_current = CASE WHEN s.effective_to = '9999-12-31' THEN 1 ELSE 0 END
+WHEN NOT MATCHED BY TARGET THEN INSERT (
     item_id, item_code, item_name, category_name, product_department_name,
     item_type, make_buy_flag, unit_of_measure, list_price, is_active,
     effective_from, effective_to, is_current
-)
-SELECT
-    i.item_id, i.item_code, i.item_name, c.category_name, pd.product_department_name,
-    i.item_type, i.make_buy_flag, i.unit_of_measure, i.list_price, i.is_active,
-    CAST('2009-12-31' AS DATE), CAST('9999-12-31' AS DATE), 1
-FROM DF_ERP.ref.item i
-INNER JOIN DF_ERP.ref.item_category c ON c.category_id = i.category_id
-INNER JOIN DF_ERP.ref.product_department pd ON pd.product_department_id = c.product_department_id
-WHERE NOT EXISTS (
-    SELECT 1 FROM dw.dim_item d WHERE d.item_id = i.item_id AND d.is_current = 1
+) VALUES (
+    s.item_id, s.item_code, s.item_name, s.category_name, s.product_department_name,
+    s.item_type, s.make_buy_flag, s.unit_of_measure, s.list_price, s.is_active,
+    s.effective_from, s.effective_to, CASE WHEN s.effective_to = '9999-12-31' THEN 1 ELSE 0 END
 );
+GO
+
+-- 3b. dim_supplier: DF_ERP keeps only the current supplier row, so versions are created on change.
+--     Tracked attributes: classification, country, payment terms and status (name is Type 1).
+--     When a tracked attribute differs from the current version, that version is closed the day
+--     before the supplier's modified_at date and a new current version starts on that date.
+UPDATE d SET d.supplier_name = s.supplier_name
+FROM dw.dim_supplier d
+INNER JOIN DF_ERP.[proc].supplier s ON s.supplier_id = d.supplier_id
+WHERE d.supplier_name <> s.supplier_name;
+
+DECLARE @changed TABLE (supplier_id INT PRIMARY KEY, change_date DATE);
+INSERT INTO @changed (supplier_id, change_date)
+SELECT s.supplier_id, CAST(s.modified_at AS DATE)
+FROM DF_ERP.[proc].supplier s
+INNER JOIN dw.dim_supplier d ON d.supplier_id = s.supplier_id AND d.is_current = 1
+WHERE d.classification <> s.classification
+   OR d.country_code <> s.country_code
+   OR d.payment_terms_days <> s.payment_terms_days
+   OR d.status <> s.status;
+
+UPDATE d SET
+    d.effective_to = DATEADD(DAY, -1, c.change_date),
+    d.is_current = 0
+FROM dw.dim_supplier d
+INNER JOIN @changed c ON c.supplier_id = d.supplier_id
+WHERE d.is_current = 1;
 
 INSERT INTO dw.dim_supplier (
     supplier_id, supplier_code, supplier_name, classification,
@@ -119,8 +179,9 @@ INSERT INTO dw.dim_supplier (
 SELECT
     s.supplier_id, s.supplier_code, s.supplier_name, s.classification,
     s.country_code, s.payment_terms_days, s.status,
-    CAST('2009-01-01' AS DATE), CAST('9999-12-31' AS DATE), 1
+    COALESCE(c.change_date, CAST('2009-12-31' AS DATE)), CAST('9999-12-31' AS DATE), 1
 FROM DF_ERP.[proc].supplier s
+LEFT JOIN @changed c ON c.supplier_id = s.supplier_id
 WHERE NOT EXISTS (
     SELECT 1 FROM dw.dim_supplier d WHERE d.supplier_id = s.supplier_id AND d.is_current = 1
 );

@@ -41,7 +41,7 @@ LEFT JOIN (
     WHERE transaction_type = 'SALES_SHIPMENT'
     GROUP BY order_line_id
 ) tx ON tx.order_line_id = ol.order_line_id
-LEFT JOIN dw.dim_item di ON di.item_id = ol.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_item di ON di.item_id = ol.item_id AND CAST(o.order_datetime AS DATE) BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_customer dc ON dc.customer_id = o.customer_id
 LEFT JOIN dw.dim_geography dg ON dg.state_code = dc.state_code
 LEFT JOIN dw.dim_location dl ON dl.location_id = sh.ship_from_location_id
@@ -74,7 +74,8 @@ SELECT
     sh.actual_ship_days - sh.scheduled_ship_days,
     sh.delivery_status,
     sh.freight_cost,
-    1,
+    -- Shipped and not canceled / suspected fraud (sales.shipment allows one complete shipment per order).
+    CASE WHEN o.order_status IN ('CANCELED', 'SUSPECTED_FRAUD') THEN 0 ELSE 1 END,
     CASE WHEN sh.delivery_status = 'LATE' THEN 1 ELSE 0 END,
     CASE WHEN sh.delivery_status = 'ON_TIME' THEN 1 ELSE 0 END,
     CASE WHEN sh.delivery_status = 'ADVANCE' THEN 1 ELSE 0 END
@@ -129,7 +130,9 @@ SELECT
     COALESCE(dc.customer_key, -1),
     COALESCE(dg.geography_key, -1),
     cr.amount,
-    DATEDIFF(DAY, ci.invoice_date, cr.receipt_date),
+    -- Days from invoice to cash. Rule (m): CONSUMER customers pay at order, before the invoice is
+    -- issued at shipment, so their collection time is 0 (prepaid), not a negative number of days.
+    CASE WHEN cr.receipt_date > ci.invoice_date THEN DATEDIFF(DAY, ci.invoice_date, cr.receipt_date) ELSE 0 END,
     CASE WHEN cr.receipt_date > ci.due_date THEN DATEDIFF(DAY, ci.due_date, cr.receipt_date) ELSE 0 END,
     CASE WHEN cr.receipt_date > ci.due_date THEN 1 ELSE 0 END
 FROM DF_ERP.fin.customer_receipt cr
@@ -158,7 +161,7 @@ SELECT
     tx.value,
     tx.average_cost_after
 FROM DF_ERP.inv.inventory_transaction tx
-LEFT JOIN dw.dim_item di ON di.item_id = tx.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_item di ON di.item_id = tx.item_id AND tx.transaction_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = tx.location_id
 LEFT JOIN dw.dim_movement_type dmt ON dmt.movement_type_code = tx.transaction_type;
 GO
@@ -182,7 +185,7 @@ SELECT
     tr.expedite_cost,
     tr.is_expedited
 FROM DF_ERP.inv.stock_transfer tr
-LEFT JOIN dw.dim_item di ON di.item_id = tr.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_item di ON di.item_id = tr.item_id AND tr.ship_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location fl ON fl.location_id = tr.from_location_id
 LEFT JOIN dw.dim_location tl ON tl.location_id = tr.to_location_id;
 GO

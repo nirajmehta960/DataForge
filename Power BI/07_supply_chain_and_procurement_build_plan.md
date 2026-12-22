@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 0.1 | Proposed | 2026-12-21 | a. [README.md](README.md), the Power BI master plan<br>b. [05_supply_chain_dashboard_plan.md](05_supply_chain_dashboard_plan.md)<br>c. [03_procurement_dashboard_plan.md](03_procurement_dashboard_plan.md)<br>d. [kpi_dictionary.csv](../docs/requirements/kpi_dictionary.csv)<br>e. [PHASE_6_POWER_BI.md](../PHASE_6_POWER_BI.md) |
+| 0.1 | Proposed | 2026-12-21 | a. [README.md](README.md), the Power BI master plan<br>b. [05_supply_chain_dashboard_plan.md](05_supply_chain_dashboard_plan.md)<br>c. [03_procurement_dashboard_plan.md](03_procurement_dashboard_plan.md)<br>d. [kpi_dictionary.csv](../docs/requirements/kpi_dictionary.csv)<br>e. [PHASE_6_POWER_BI.md](../PHASE_6_POWER_BI.md) (old numbering; now Phase 3) |
 
 **Purpose:**
 
@@ -11,6 +11,8 @@ a. Set the order and the working method for building two dashboards: **Supply Ch
 b. Explain the PBIP project format used by the master plan, for anyone new to it.
 
 c. List the prerequisites, the steps, the checks and the git workflow for each dashboard.
+
+The two dashboards have different builders. The supply chain lead builds Supply Chain (05), and also Inventory (04) and Manufacturing (06). The procurement lead builds Procurement (03) in parallel. Each works in a separate measure table and separate page folders; they share only the dimension tables.
 
 The plan adds no new design. Pages, measures, relationships and tie-out queries are defined in the master plan and the two domain plans; this document only sequences the work and records who does what.
 
@@ -67,11 +69,11 @@ Each domain lead owns a separate measure table and separate page folders, so two
 
 | # | Prerequisite | State on the local machine (2026-12-21) | Action |
 |---|---|---|---|
-| a | `dfgen` data generated and validated | Done: 8 of 8 CRITICAL checks pass; status `ALERT` as expected; `pytest` 83 passed | None |
-| b | `DF_ERP` loaded (`sql/erp/01`–`05`) | Done: all 32 row counts match the README | None |
+| a | `dfgen` data generated and validated | Done: 12 of 12 CRITICAL and 6 of 7 WARNING checks pass; status `ALERT` as expected; `pytest` 106 passed | None |
+| b | `DF_ERP` loaded (`sql/erp/01`–`05`) | Done: all 33 table row counts match the README | None |
 | c | `DF_DW` loaded (`sql/dw/01`–`09`) | Done: script `09` shows `diff = 0.00` on every total and `0` orphan keys | None |
 | d | Star views (`sql/dw/10_create_pbi_star_views.sql`) | Done: 43 views in the `rpt` schema; `rpt.vw_dim_date` spans 2009-01-01 to 2020-12-31 with 4,383 rows | None |
-| e | SQL Server instance | SQL Server Express, `.\SQLEXPRESS` | Set the Power Query parameter `p_ServerName` to `.\SQLEXPRESS` locally. Never commit a personal server name as the default |
+| e | SQL Server instance | Default instance, `localhost` | Keep the Power Query parameter `p_ServerName` at its default `localhost`. Never commit a personal server name as the default |
 | f | Power BI Desktop | Installed (Microsoft Store version) | Turn on **File → Options → Preview features → Power BI Project (.pbip) save option** and **Store semantic model using TMDL format** if they are off |
 | g | Shared semantic model (master plan, Sprint 1, task 4.2) | Not built yet; owned by the finance lead, with the supply chain lead building the skeleton | Agree with the finance lead who builds the base model (section 4.1) |
 
@@ -92,7 +94,7 @@ Each domain lead owns a separate measure table and separate page folders, so two
 
 a. Create the PBIP project in `bi/powerbi/` with the `p_ServerName` and `p_DatabaseName` parameters (master plan, task 4.2.1).
 
-b. Load the supply chain tables listed above from the star views, filter `Dim Date` to `date_key <> -1`, and mark it as the date table (task 4.2.2).
+b. Load the supply chain tables listed above from the star views and mark `Dim Date` as the date table (task 4.2.2). `rpt.vw_dim_date` already excludes `date_key = -1`.
 
 c. Create the relationships in rows a and b of the relationship table in task 4.2.3: many-to-one, single direction, `ship_date_key` active and `order_date_key` inactive.
 
@@ -138,7 +140,7 @@ c. Run `git status`. Expected result: changes only in the supply chain measure t
 
 | Field | Value |
 |---|---|
-| Branch | `feat/powerbi-procurement`, started from `main` after the supply chain pull request merges |
+| Branch | `feat/powerbi-procurement`, started from `main` by the procurement lead, in parallel with the supply chain branch |
 | Files | a. `bi/powerbi/DataForge.SemanticModel/definition/tables/_Measures_Procurement.tmdl`<br>b. The procurement tables and relationships<br>c. `bi/powerbi/DataForge.Report/definition/pages/Proc 0*` page folders |
 | Consumes | a. Fact tables: `Fact Purchase Order`, `Fact Purchase Order Line`, `Fact Procure To Pay`, `Fact Goods Receipt Line`, `Fact Supplier Invoice Line`<br>b. Dimensions: `Dim Supplier` (SCD2), `Dim Item` (SCD2), `Dim Location`, `Dim Purchase Profile`, `Dim Reason Code`, `Dim Date` |
 | Produces | A procurement dashboard with every KPI tied out for the three sample months |
@@ -169,9 +171,17 @@ Write every measure in section 3 of the procurement plan into `_Measures_Procure
 
 ### 5.4 Verification
 
-a. Run the tie-out table in section 5 of the procurement plan. Expected result: `0.00` difference on spend and purchase price variance, about `1.65%` supplier rejection rate, and the three-way match breakdown equal to grid 3 of `sql/dw/09_reconciliation_checks.sql`.
+a. Run the tie-out table in section 5 of the procurement plan. Expected result: `0.00` difference on spend and purchase price variance, about `1.49%` supplier rejection rate, and the three-way match breakdown equal to grid 3 of `sql/dw/09_reconciliation_checks.sql`.
 
-b. Run Performance Analyzer on every page. Expected result: under 2 seconds per page.
+b. Check total Supplier Spend (`KPI-PRO-01`). It excludes duplicate invoice lines, so the expected total is `243,917,186.29`. Script `09` compares the total that includes duplicates (`245,041,508.63`), so the dashboard figure must equal the `09` figure minus `1,124,322.34`, or equal this query:
+
+```sql
+SELECT SUM(line_amount) AS supplier_spend
+FROM DF_DW.rpt.vw_fact_supplier_invoice_line
+WHERE match_status <> 'DUPLICATE';
+```
+
+c. Run Performance Analyzer on every page. Expected result: under 2 seconds per page.
 
 ---
 
@@ -179,11 +189,13 @@ b. Run Performance Analyzer on every page. Expected result: under 2 seconds per 
 
 a. Work on a feature branch in the fork, never on `main`.
 
-b. Before starting each day, pull the latest `main` from the upstream repository and merge it into the feature branch.
+b. Before starting each day, pull the latest `main` and merge it into the feature branch. Only the `origin` remote exists today; if an `upstream` remote is added later (`git remote -v` lists it), pull from `upstream` instead.
 
-c. Commit the PBIP text files only. Never commit generated CSVs or a `.pbix` copy; check that `.gitignore` excludes the PBIP cache files (`**/.pbi/localSettings.json` and `**/.pbi/cache.abf`).
+c. Before the first PBIP commit, add the PBIP cache files to `.gitignore`: `**/.pbi/localSettings.json` and `**/.pbi/cache.abf`. They are not in it yet.
 
-d. Open one pull request per dashboard from the fork to the upstream repository. The domain lead for the dashboard reviews it: the supply chain lead for Supply Chain, the procurement lead for Procurement.
+d. Commit the PBIP text files only. Never commit generated CSVs or a `.pbix` copy.
+
+e. Open one pull request per dashboard into `main` (from the fork to `upstream`, if that remote exists). The domain lead for the dashboard reviews it: the supply chain lead for Supply Chain, the procurement lead for Procurement.
 
 ---
 
@@ -191,7 +203,7 @@ d. Open one pull request per dashboard from the fork to the upstream repository.
 
 | # | Point | Proposal | Decided by |
 |---|---|---|---|
-| a | Who builds the shared model skeleton (master plan task 4.2) | The supply chain lead builds the skeleton with the supply chain tables in section 4.1; the finance lead adds the finance tables and owns the model from then on, as `PHASE_6_POWER_BI.md` states | Finance lead and supply chain lead |
+| a | Who builds the shared model skeleton (master plan task 4.2) | The supply chain lead builds the skeleton with the supply chain tables in section 4.1; the finance lead adds the finance tables and owns the model from then on, as `PHASE_6_POWER_BI.md` (old numbering; now Phase 3) states | Finance lead and supply chain lead |
 | b | Build order | The master plan builds Procurement in Sprint 2 and Supply Chain in Sprint 3; this plan reverses the two. Confirm that the reversal does not block the finance lead | All leads |
 | c | Manufacturing dashboard ([06_manufacturing_dashboard_plan.md](06_manufacturing_dashboard_plan.md)) | Also owned by the supply chain lead; out of this plan's scope, to be scheduled after Procurement | Supply chain lead |
-| d | Calculation group `CG Time Intelligence` and RLS roles | Built once, in the shared model, by its owner; the supply chain and procurement measures use them but do not create them | Finance lead |
+| d | Calculation group `CG Time Intelligence` and RLS roles | Built once in the shared model by the finance lead, who owns master plan task 4.2. `PHASE_6_POWER_BI.md` names the procurement lead for RLS; the master plan takes precedence. The supply chain and procurement measures use them but do not create them | All leads |
