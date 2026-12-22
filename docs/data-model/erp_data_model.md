@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 0.2 | Verified against `dfgen` generated data (2010 to 2019), pending team review | 2026-12-19 | a. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>b. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1<br>c. [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3<br>d. [erp_data_model.drawio](diagrams/erp_data_model.drawio), the ER diagram |
+| 0.3 | Verified against the live `DF_ERP` database (33 tables, 51 FKs); adds `ref.item_price_history` (section 5.5a); pending team review | 2026-12-21 | a. [business_requirements.md](../requirements/business_requirements.md) version 2.0<br>b. [data_dictionary_and_source_mapping.md](../requirements/data_dictionary_and_source_mapping.md) version 2.1<br>c. [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3<br>d. [erp_data_model.drawio](diagrams/erp_data_model.drawio), the ER diagram |
 
 **Purpose:**
 
@@ -135,7 +135,7 @@ j. **Nothing derived is stored.** Values that can be calculated from other colum
 
 | # | Business function | Domain lead | Tables | Count |
 |---|---|---|---|---|
-| a | Shared master data | Supply chain lead | `ref.state`, `ref.location`, `ref.product_department`, `ref.item_category`, `ref.item`, `ref.department`, `ref.reason_code` | 7 |
+| a | Shared master data | Supply chain lead | `ref.state`, `ref.location`, `ref.product_department`, `ref.item_category`, `ref.item`, `ref.item_price_history`, `ref.department`, `ref.reason_code` | 8 |
 | b | Procurement | Procurement lead | `proc.supplier`, `proc.supplier_item`, `proc.purchase_order`, `proc.purchase_order_line`, `proc.goods_receipt`, `proc.goods_receipt_line` | 6 |
 | c | Warehouse and Inventory | Supply chain lead | `inv.item_location_policy`, `inv.stock_transfer`, `inv.inventory_transaction` | 3 |
 | d | Manufacturing | Supply chain lead | `mfg.bom`, `mfg.production_order`, `mfg.production_issue` | 3 |
@@ -143,7 +143,7 @@ j. **Nothing derived is stored.** Values that can be calculated from other colum
 | f | Supply Chain and Logistics | Supply chain lead | `sales.shipment`, `ref.service_area`, `ref.freight_rate` | 3 |
 | g | Finance | Finance lead | `fin.supplier_invoice`, `fin.supplier_invoice_line`, `fin.supplier_payment`, `fin.customer_invoice`, `fin.customer_receipt`, `fin.budget`, `fin.operating_expense` | 7 |
 
-The model holds 32 tables and 50 foreign key relationships.
+The model holds 33 tables and 51 foreign key relationships.
 
 ## 5. Define the shared master data tables
 
@@ -215,6 +215,20 @@ The model holds 32 tables and 50 foreign key relationships.
 | g | `unit_of_measure` | code |  | Yes | Unit in which quantities of the item are counted: EA (each, one piece) or KG (kilogram). Every quantity of the item in every table uses the item's unit of measure. | EA |
 | h | `list_price` | decimal |  | No | Standard selling price per unit, in US dollars. Empty for raw materials, which are never sold. | 24.99 |
 | i | `is_active` | flag |  | Yes | Yes when the item can still be ordered and sold; No when the item is discontinued. Old rows stay for history. | Yes |
+
+### 5.5a Define the `ref.item_price_history` table
+
+**Purpose:** Keeps every list price a sellable item has had and the dates it applied, the way an ERP keeps a dated price list. `ref.item.list_price` holds only today's price; this table lets the warehouse show each sale, purchase and stock movement against the price in force on its date (SCD2 `dim_item`, requirement BR-03).
+
+**Grain:** One row per item per price version. Raw materials have no list price and no rows.
+
+| # | Column | Type | Key | Required | Description | Example |
+|---|---|---|---|---|---|---|
+| a | `item_price_history_id` | integer | PK | Yes | Primary key. Surrogate key with no business meaning. | 2 |
+| b | `item_id` | integer | FK, UK | Yes | Foreign key to `ref.item`. Item the price belongs to. Unique together with `effective_from`. | 1 |
+| c | `effective_from` | date | UK | Yes | First day the price applies: `2009-12-31` (the opening date) for an item's first version, otherwise the first day of the month the price changed. | 2011-01-01 |
+| d | `effective_to` | date |  | Yes | Last day the price applies: the day before the next version starts, or `9999-12-31` for the price in force today. Versions of an item never overlap and leave no gaps. | 2013-12-31 |
+| e | `list_price` | decimal |  | Yes | Standard selling price per unit during the version, in US dollars. The open version equals `ref.item.list_price`. | 15.99 |
 
 ### 5.6 Define the `ref.department` table
 
@@ -560,8 +574,8 @@ The model holds 32 tables and 50 foreign key relationships.
 | # | Column | Type | Key | Required | Description | Example |
 |---|---|---|---|---|---|---|
 | a | `supplier_invoice_id` | integer | PK | Yes | Primary key. Surrogate key: a number the database assigns to each supplier invoice, with no business meaning. The value never changes and is never reused. | 4410 |
-| b | `supplier_id` | integer | FK | Yes | Foreign key to `proc.supplier`. Supplier who sent the bill. | 12 |
-| c | `supplier_invoice_number` | text |  | Yes | Invoice number printed by the supplier. Unique for one supplier; two suppliers may use the same number. | SI-01-00001 |
+| b | `supplier_id` | integer | FK, UK | Yes | Foreign key to `proc.supplier`. Supplier who sent the bill. Part of the unique key with `supplier_invoice_number`. | 12 |
+| c | `supplier_invoice_number` | text | UK | Yes | Invoice number printed by the supplier. Unique for one supplier; two suppliers may use the same number. | SI-01-00001 |
 | d | `invoice_date` | date |  | Yes | Date on the invoice. Payment terms are counted from the invoice date. | 2016-03-25 |
 | e | `due_date` | date |  | Yes | Date payment is due: the invoice date plus the supplier's payment terms days. | 2016-04-24 |
 

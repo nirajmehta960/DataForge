@@ -2,7 +2,7 @@
 
 **Purpose:**
 
-a. Provide the complete, DDL-verified column-level data dictionary for the normalized operational database **`DF_ERP`** (SQL Server 2022, 6 schemas, 32 tables).
+a. Provide the complete, DDL-verified column-level data dictionary for the normalized operational database **`DF_ERP`** (SQL Server 2022, 6 schemas, 33 tables).
 
 b. Document every **Primary Key (`PK`)**, **Unique Key (`UK`)**, **Foreign Key (`FK`)**, **domain `CHECK` constraint**, **index**, and **provenance rule** generated directly from [02_create_tables.sql](../../sql/erp/02_create_tables.sql), [03_create_foreign_keys_and_indexes.sql](../../sql/erp/03_create_foreign_keys_and_indexes.sql), and [04_check_constraints.sql](../../sql/erp/04_check_constraints.sql).
 
@@ -15,8 +15,8 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 | # | Metric | Count / Rule |
 |---|---|---|
 | a | Schemas | **6** (`ref`, `[proc]`, `inv`, `mfg`, `sales`, `fin`) |
-| b | Tables | **32** |
-| c | Foreign Keys (`FK`) | **50** |
+| b | Tables | **33** |
+| c | Foreign Keys (`FK`) | **51** |
 | d | Domain `CHECK` Constraints | **18** |
 | e | Explicit Non-Clustered Indexes | **12** |
 | f | Standard Provenance Columns | Every table carries `source_system`, `source_record_id`, `created_at`, `modified_at` (`NOT NULL`). |
@@ -39,27 +39,28 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 | 9 | `ref` | `ref.freight_rate` | One ship mode x distance band rate | 16 | 0 | 0 | 0 |
 | 10 | `proc` | `proc.supplier` | One external supplier | 35 | 0 | 2 | 0 |
 | 11 | `proc` | `proc.supplier_item` | One supplier x item sourcing offer | 137 | 2 | 0 | 0 |
-| 12 | `proc` | `proc.purchase_order` | One purchase order header | 9,151 | 2 | 1 | 1 |
-| 13 | `proc` | `proc.purchase_order_line` | One purchase order line | 10,295 | 2 | 0 | 0 |
-| 14 | `proc` | `proc.goods_receipt` | One goods receipt header | 10,721 | 2 | 0 | 1 |
-| 15 | `proc` | `proc.goods_receipt_line` | One goods receipt line | 11,650 | 3 | 0 | 0 |
+| 12 | `proc` | `proc.purchase_order` | One purchase order header | 8,853 | 2 | 1 | 1 |
+| 13 | `proc` | `proc.purchase_order_line` | One purchase order line | 9,988 | 2 | 0 | 0 |
+| 14 | `proc` | `proc.goods_receipt` | One goods receipt header | 10,394 | 2 | 0 | 1 |
+| 15 | `proc` | `proc.goods_receipt_line` | One goods receipt line | 11,275 | 3 | 0 | 0 |
 | 16 | `inv` | `inv.item_location_policy` | One item x location stocking policy | 402 | 2 | 0 | 0 |
-| 17 | `inv` | `inv.stock_transfer` | One plant-to-DC stock transfer | 2,926 | 3 | 0 | 0 |
-| 18 | `inv` | `inv.inventory_transaction` | One inventory ledger movement | 670,424 | 7 | 1 | 1 |
+| 17 | `inv` | `inv.stock_transfer` | One plant-to-DC stock transfer | 2,712 | 3 | 0 | 0 |
+| 18 | `inv` | `inv.inventory_transaction` | One inventory ledger movement | 649,046 | 7 | 1 | 1 |
 | 19 | `mfg` | `mfg.bom` | One finished item x component BOM line | 86 | 2 | 0 | 0 |
-| 20 | `mfg` | `mfg.production_order` | One plant production run | 739 | 4 | 1 | 1 |
-| 21 | `mfg` | `mfg.production_issue` | One raw-material issue to a production order | 2,841 | 2 | 0 | 0 |
+| 20 | `mfg` | `mfg.production_order` | One plant production run | 682 | 4 | 1 | 1 |
+| 21 | `mfg` | `mfg.production_issue` | One raw-material issue to a production order | 2,587 | 2 | 0 | 0 |
 | 22 | `sales` | `sales.customer` | One customer | 62,408 | 1 | 1 | 0 |
 | 23 | `sales` | `sales.sales_order` | One customer sales order header | 248,812 | 1 | 2 | 2 |
 | 24 | `sales` | `sales.sales_order_line` | One customer order line | 733,982 | 2 | 0 | 2 |
-| 25 | `sales` | `sales.shipment` | One shipped customer order | 224,817 | 2 | 2 | 1 |
-| 26 | `fin` | `fin.supplier_invoice` | One supplier AP invoice header | 10,751 | 1 | 0 | 1 |
-| 27 | `fin` | `fin.supplier_invoice_line` | One supplier AP invoice line | 11,690 | 2 | 0 | 0 |
-| 28 | `fin` | `fin.supplier_payment` | One supplier AP payment | 10,594 | 1 | 0 | 0 |
-| 29 | `fin` | `fin.customer_invoice` | One customer AR invoice | 224,817 | 1 | 0 | 1 |
-| 30 | `fin` | `fin.customer_receipt` | One customer AR payment receipt | 223,748 | 1 | 0 | 0 |
+| 25 | `sales` | `sales.shipment` | One shipped customer order | 219,550 | 2 | 2 | 1 |
+| 26 | `fin` | `fin.supplier_invoice` | One supplier AP invoice header | 10,426 | 1 | 0 | 1 |
+| 27 | `fin` | `fin.supplier_invoice_line` | One supplier AP invoice line | 11,308 | 2 | 0 | 0 |
+| 28 | `fin` | `fin.supplier_payment` | One supplier AP payment | 10,286 | 1 | 0 | 0 |
+| 29 | `fin` | `fin.customer_invoice` | One customer AR invoice | 219,550 | 1 | 0 | 1 |
+| 30 | `fin` | `fin.customer_receipt` | One customer AR payment receipt | 218,598 | 1 | 0 | 0 |
 | 31 | `fin` | `fin.budget` | One department x month x budget type | 840 | 1 | 1 | 0 |
 | 32 | `fin` | `fin.operating_expense` | One department x month x expense category | 2,880 | 1 | 1 | 1 |
+| 33 | `ref` | `ref.item_price_history` | One list-price version of a sellable item | 1,184 | 1 | 0 | 0 |
 
 ---
 
@@ -163,6 +164,27 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 | 11 | `source_record_id` | `NVARCHAR(200)` | NOT NULL | - | Natural/source record identifier for provenance traceability. |
 | 12 | `created_at` | `DATETIME2(0)` | NOT NULL | - | Timestamp when the record was created. |
 | 13 | `modified_at` | `DATETIME2(0)` | NOT NULL | - | Timestamp when the record was last modified. |
+
+#### `ref.item_price_history`
+
+- **Description:** Dated list-price history of the 92 sellable items (finished goods and merchandise; raw materials have no list price). One row per price version: versions of an item are contiguous (`effective_from` of the next = `effective_to` of the previous + 1 day), the first starts on the opening date `2009-12-31`, later ones on the first day of the month the price changed, and the version in force ends `9999-12-31` with the same price as `ref.item.list_price`. Source of the SCD2 versions of `DF_DW.dw.dim_item`.
+- **Grain:** One list-price version of a sellable item  |  **Rows (`full`):** 1,184
+- **Primary Key:** `pk_ref_item_price_history` (`item_price_history_id`)
+- **Unique Key(s):** `uq_ref_item_price_history_item_from` (`item_id`, `effective_from`)
+- **Foreign Key(s):** `fk_ref_item_price_history_item_id`: `item_id` -> `ref.item(item_id)`
+- **CHECK Constraint(s):** None
+
+| # | Column | Data Type | Nullable | Keys | Constraint / Notes |
+|---|---|---|---|---|---|
+| 1 | `item_price_history_id` | `INT` | NOT NULL | PK | - |
+| 2 | `item_id` | `INT` | NOT NULL | FK, UK | References `ref.item(item_id)` |
+| 3 | `effective_from` | `DATE` | NOT NULL | UK | First day the price applies. |
+| 4 | `effective_to` | `DATE` | NOT NULL | - | Last day the price applies; `9999-12-31` for the current price. |
+| 5 | `list_price` | `DECIMAL(18,2)` | NOT NULL | - | List price during the version. |
+| 6 | `source_system` | `VARCHAR(40)` | NOT NULL | - | Originating source code (`PWS`). |
+| 7 | `source_record_id` | `NVARCHAR(200)` | NOT NULL | - | `<item_code>-<effective_from>`. |
+| 8 | `created_at` | `DATETIME2(0)` | NOT NULL | - | Timestamp when the record was created (`effective_from`). |
+| 9 | `modified_at` | `DATETIME2(0)` | NOT NULL | - | Timestamp when the record was last modified. |
 
 #### `ref.department`
 
@@ -278,7 +300,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `proc.purchase_order`
 
 - **Description:** Orders placed with suppliers, including expected delivery date and expedite cost.
-- **Grain:** One purchase order header  |  **Rows (`full`):** 9,151
+- **Grain:** One purchase order header  |  **Rows (`full`):** 8,853
 - **Primary Key:** `pk_proc_purchase_order` (`po_id`)
 - **Unique Key(s):** `uq_proc_purchase_order_po_number` (`po_number`)
 - **Foreign Key(s):** `fk_proc_purchase_order_supplier_id`: `supplier_id` -> `proc.supplier(supplier_id)`; `fk_proc_purchase_order_location_id`: `location_id` -> `ref.location(location_id)`
@@ -304,7 +326,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `proc.purchase_order_line`
 
 - **Description:** Ordered and canceled quantities plus agreed unit price per item on a PO.
-- **Grain:** One purchase order line  |  **Rows (`full`):** 10,295
+- **Grain:** One purchase order line  |  **Rows (`full`):** 9,988
 - **Primary Key:** `pk_proc_purchase_order_line` (`po_line_id`)
 - **Foreign Key(s):** `fk_proc_purchase_order_line_po_id`: `po_id` -> `proc.purchase_order(po_id)`; `fk_proc_purchase_order_line_item_id`: `item_id` -> `ref.item(item_id)`
 
@@ -325,7 +347,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `proc.goods_receipt`
 
 - **Description:** Physical delivery event against a purchase order at a receiving location.
-- **Grain:** One goods receipt header  |  **Rows (`full`):** 10,721
+- **Grain:** One goods receipt header  |  **Rows (`full`):** 10,394
 - **Primary Key:** `pk_proc_goods_receipt` (`receipt_id`)
 - **Unique Key(s):** `uq_proc_goods_receipt_receipt_number` (`receipt_number`)
 - **Foreign Key(s):** `fk_proc_goods_receipt_po_id`: `po_id` -> `proc.purchase_order(po_id)`; `fk_proc_goods_receipt_location_id`: `location_id` -> `ref.location(location_id)`
@@ -346,7 +368,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `proc.goods_receipt_line`
 
 - **Description:** Received, accepted, and rejected quantities with optional rejection reason code.
-- **Grain:** One goods receipt line  |  **Rows (`full`):** 11,650
+- **Grain:** One goods receipt line  |  **Rows (`full`):** 11,275
 - **Primary Key:** `pk_proc_goods_receipt_line` (`receipt_line_id`)
 - **Foreign Key(s):** `fk_proc_goods_receipt_line_receipt_id`: `receipt_id` -> `proc.goods_receipt(receipt_id)`; `fk_proc_goods_receipt_line_po_line_id`: `po_line_id` -> `proc.purchase_order_line(po_line_id)`; `fk_proc_goods_receipt_line_rejection_reason_code`: `rejection_reason_code` -> `ref.reason_code(reason_code)`
 
@@ -387,7 +409,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `inv.stock_transfer`
 
 - **Description:** Replenishment movement between locations with ship/receipt dates and expedite cost.
-- **Grain:** One plant-to-DC stock transfer  |  **Rows (`full`):** 2,926
+- **Grain:** One plant-to-DC stock transfer  |  **Rows (`full`):** 2,712
 - **Primary Key:** `pk_inv_stock_transfer` (`transfer_id`)
 - **Unique Key(s):** `uq_inv_stock_transfer_transfer_number` (`transfer_number`)
 - **Foreign Key(s):** `fk_inv_stock_transfer_item_id`: `item_id` -> `ref.item(item_id)`; `fk_inv_stock_transfer_from_location_id`: `from_location_id` -> `ref.location(location_id)`; `fk_inv_stock_transfer_to_location_id`: `to_location_id` -> `ref.location(location_id)`
@@ -412,7 +434,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `inv.inventory_transaction`
 
 - **Description:** Immutable stock movement log carrying moving weighted average cost after each event.
-- **Grain:** One inventory ledger movement  |  **Rows (`full`):** 670,424
+- **Grain:** One inventory ledger movement  |  **Rows (`full`):** 649,046
 - **Primary Key:** `pk_inv_inventory_transaction` (`transaction_id`)
 - **Foreign Key(s):** `fk_inv_inventory_transaction_item_id`: `item_id` -> `ref.item(item_id)`; `fk_inv_inventory_transaction_location_id`: `location_id` -> `ref.location(location_id)`; `fk_inv_inventory_transaction_receipt_line_id`: `receipt_line_id` -> `proc.goods_receipt_line(receipt_line_id)`; `fk_inv_inventory_transaction_production_issue_id`: `production_issue_id` -> `mfg.production_issue(production_issue_id)`; `fk_inv_inventory_transaction_production_order_id`: `production_order_id` -> `mfg.production_order(production_order_id)`; `fk_inv_inventory_transaction_transfer_id`: `transfer_id` -> `inv.stock_transfer(transfer_id)`; `fk_inv_inventory_transaction_order_line_id`: `order_line_id` -> `sales.sales_order_line(order_line_id)`
 - **CHECK Constraint(s):** `ck_inv_inventory_transaction_transaction_type`: `transaction_type IN ('OPENING_BALANCE', 'PURCHASE_RECEIPT', 'PRODUCTION_ISSUE', 'PRODUCTION_RECEIPT', 'TRANSFER_OUT', 'TRANSFER_IN', 'SALES_SHIPMENT')`
@@ -461,7 +483,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `mfg.production_order`
 
 - **Description:** Work order at Canton Plant with planned/good/scrap quantities and optional delay cause.
-- **Grain:** One plant production run  |  **Rows (`full`):** 739
+- **Grain:** One plant production run  |  **Rows (`full`):** 682
 - **Primary Key:** `pk_mfg_production_order` (`production_order_id`)
 - **Unique Key(s):** `uq_mfg_production_order_production_order_number` (`production_order_number`)
 - **Foreign Key(s):** `fk_mfg_production_order_item_id`: `item_id` -> `ref.item(item_id)`; `fk_mfg_production_order_location_id`: `location_id` -> `ref.location(location_id)`; `fk_mfg_production_order_delay_reason_code`: `delay_reason_code` -> `ref.reason_code(reason_code)`; `fk_mfg_production_order_delayed_by_po_line_id`: `delayed_by_po_line_id` -> `proc.purchase_order_line(po_line_id)`
@@ -492,7 +514,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `mfg.production_issue`
 
 - **Description:** Actual raw material consumed against a manufacturing order.
-- **Grain:** One raw-material issue to a production order  |  **Rows (`full`):** 2,841
+- **Grain:** One raw-material issue to a production order  |  **Rows (`full`):** 2,587
 - **Primary Key:** `pk_mfg_production_issue` (`production_issue_id`)
 - **Foreign Key(s):** `fk_mfg_production_issue_production_order_id`: `production_order_id` -> `mfg.production_order(production_order_id)`; `fk_mfg_production_issue_component_item_id`: `component_item_id` -> `ref.item(item_id)`
 
@@ -580,7 +602,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `sales.shipment`
 
 - **Description:** One-to-one with shipped orders; revenue is recognised at shipment date.
-- **Grain:** One shipped customer order  |  **Rows (`full`):** 224,817
+- **Grain:** One shipped customer order  |  **Rows (`full`):** 219,550
 - **Primary Key:** `pk_sales_shipment` (`shipment_id`)
 - **Unique Key(s):** `uq_sales_shipment_order_id` (`order_id`)
 - **Foreign Key(s):** `fk_sales_shipment_order_id`: `order_id` -> `sales.sales_order(order_id)`; `fk_sales_shipment_ship_from_location_id`: `ship_from_location_id` -> `ref.location(location_id)`
@@ -608,7 +630,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `fin.supplier_invoice`
 
 - **Description:** Billed supplier invoice (includes flagged duplicate invoices for KPI-PRO-11).
-- **Grain:** One supplier AP invoice header  |  **Rows (`full`):** 10,751
+- **Grain:** One supplier AP invoice header  |  **Rows (`full`):** 10,426
 - **Primary Key:** `pk_fin_supplier_invoice` (`supplier_invoice_id`)
 - **Unique Key(s):** `uq_fin_supplier_invoice_sup_no` (`supplier_id, supplier_invoice_number`)
 - **Foreign Key(s):** `fk_fin_supplier_invoice_supplier_id`: `supplier_id` -> `proc.supplier(supplier_id)`
@@ -629,7 +651,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `fin.supplier_invoice_line`
 
 - **Description:** Billed quantity, unit price, and line amount tied to a PO line.
-- **Grain:** One supplier AP invoice line  |  **Rows (`full`):** 11,690
+- **Grain:** One supplier AP invoice line  |  **Rows (`full`):** 11,308
 - **Primary Key:** `pk_fin_supplier_invoice_line` (`supplier_invoice_line_id`)
 - **Foreign Key(s):** `fk_fin_supplier_invoice_line_supplier_invoice_id`: `supplier_invoice_id` -> `fin.supplier_invoice(supplier_invoice_id)`; `fk_fin_supplier_invoice_line_po_line_id`: `po_line_id` -> `proc.purchase_order_line(po_line_id)`
 
@@ -649,7 +671,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `fin.supplier_payment`
 
 - **Description:** Settles one supplier invoice in full.
-- **Grain:** One supplier AP payment  |  **Rows (`full`):** 10,594
+- **Grain:** One supplier AP payment  |  **Rows (`full`):** 10,286
 - **Primary Key:** `pk_fin_supplier_payment` (`supplier_payment_id`)
 - **Unique Key(s):** `uq_fin_supplier_payment_supplier_invoice_id` (`supplier_invoice_id`)
 - **Foreign Key(s):** `fk_fin_supplier_payment_supplier_invoice_id`: `supplier_invoice_id` -> `fin.supplier_invoice(supplier_invoice_id)`
@@ -668,7 +690,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `fin.customer_invoice`
 
 - **Description:** Issued upon shipment; CONSUMER pays immediately, BUSINESS/INSTITUTION on 30-day terms.
-- **Grain:** One customer AR invoice  |  **Rows (`full`):** 224,817
+- **Grain:** One customer AR invoice  |  **Rows (`full`):** 219,550
 - **Primary Key:** `pk_fin_customer_invoice` (`customer_invoice_id`)
 - **Unique Key(s):** `uq_fin_customer_invoice_invoice_number` (`invoice_number`); `uq_fin_customer_invoice_shipment_id` (`shipment_id`)
 - **Foreign Key(s):** `fk_fin_customer_invoice_shipment_id`: `shipment_id` -> `sales.shipment(shipment_id)`
@@ -690,7 +712,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 #### `fin.customer_receipt`
 
 - **Description:** Settles one customer invoice in full.
-- **Grain:** One customer AR payment receipt  |  **Rows (`full`):** 223,748
+- **Grain:** One customer AR payment receipt  |  **Rows (`full`):** 218,598
 - **Primary Key:** `pk_fin_customer_receipt` (`customer_receipt_id`)
 - **Foreign Key(s):** `fk_fin_customer_receipt_customer_invoice_id`: `customer_invoice_id` -> `fin.customer_invoice(customer_invoice_id)`
 
@@ -748,7 +770,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 
 ---
 
-## 3. Consolidated Foreign Key Reference (All 50 FKs)
+## 3. Consolidated Foreign Key Reference (All 51 FKs)
 
 | # | Constraint Name | Child Table | Child Column | Parent Table | Parent Column |
 |---|---|---|---|---|---|
@@ -802,6 +824,7 @@ c. Provide a single team reference showing exact data types, nullability, and ve
 | 48 | `fk_fin_customer_receipt_customer_invoice_id` | `fin.customer_receipt` | `customer_invoice_id` | `fin.customer_invoice` | `customer_invoice_id` |
 | 49 | `fk_fin_budget_department_id` | `fin.budget` | `department_id` | `ref.department` | `department_id` |
 | 50 | `fk_fin_operating_expense_department_id` | `fin.operating_expense` | `department_id` | `ref.department` | `department_id` |
+| 51 | `fk_ref_item_price_history_item_id` | `ref.item_price_history` | `item_id` | `ref.item` | `item_id` |
 
 ## 4. Consolidated `CHECK` Constraints Reference (All 18 Constraints)
 
