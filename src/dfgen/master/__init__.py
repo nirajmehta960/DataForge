@@ -89,6 +89,39 @@ def _bom(
     return bom_table, bom_map, conv_cost_2019
 
 
+OPEN_END = pd.Timestamp("9999-12-31")
+
+
+def item_price_history(monthly: pd.DataFrame, item_index: dict[str, int]) -> pd.DataFrame:
+    """Collapse the monthly list-price history into one dated row per price version.
+
+    The first version starts on the opening date (the item master is created on 2009-12-31); each
+    later version starts on the first day of the month its price changed. effective_to is the day
+    before the next version starts, or 9999-12-31 for the version still in force.
+    """
+    h = monthly.sort_values(["item_code", "month"], kind="stable").reset_index(drop=True)
+    changed = h["list_price"].ne(h.groupby("item_code")["list_price"].shift())
+    v = h[changed].copy()
+    starts = pd.PeriodIndex(v["month"], freq="M").to_timestamp()
+    first = ~v["item_code"].duplicated()
+    v["effective_from"] = starts.where(~first.to_numpy(), OPENING)
+    nxt = v.groupby("item_code")["effective_from"].shift(-1)
+    v["effective_to"] = (nxt - pd.Timedelta(days=1)).fillna(OPEN_END)
+    v["item_id"] = v["item_code"].map(item_index).astype(int)
+    v = v.sort_values(["item_id", "effective_from"], kind="stable").reset_index(drop=True)
+    out = pd.DataFrame(
+        {
+            "item_price_history_id": range(1, len(v) + 1),
+            "item_id": v["item_id"],
+            "effective_from": v["effective_from"],
+            "effective_to": v["effective_to"],
+            "list_price": v["list_price"],
+        }
+    )
+    record_ids = v["item_code"] + "-" + v["effective_from"].dt.strftime("%Y-%m-%d")
+    return with_standard(out, "PWS", record_ids, v["effective_from"].to_numpy())
+
+
 def run_months(settings: Settings) -> pd.PeriodIndex:
     return pd.period_range(settings.profile.start_date, settings.profile.end_date, freq="M")
 
@@ -107,6 +140,7 @@ def build_master(settings: Settings, content: Content, prices: PriceBook) -> Mas
         settings, content, prices, item_index, months
     )
     tables |= sup_tables
+    tables["ref.item_price_history"] = item_price_history(history["ref.item"], item_index)
     bom_table, bom_map, conv_cost_2019 = _bom(settings, content, item_index)
     tables["mfg.bom"] = bom_table
     raw_ids = sorted(int(item_index[c]) for c in content.raw_materials["item_code"])

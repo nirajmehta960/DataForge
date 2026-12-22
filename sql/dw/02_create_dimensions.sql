@@ -40,6 +40,12 @@ CREATE TABLE dw.dim_item (
 );
 GO
 
+-- SCD2 lookups: one version per (item_id, effective_from); facts seek on item_id + date range.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ux_dim_item_item_id_effective_from')
+    CREATE UNIQUE INDEX ux_dim_item_item_id_effective_from
+        ON dw.dim_item (item_id, effective_from) INCLUDE (effective_to);
+GO
+
 IF OBJECT_ID(N'dw.dim_supplier', N'U') IS NULL
 CREATE TABLE dw.dim_supplier (
     supplier_key        INT IDENTITY(1, 1) NOT NULL PRIMARY KEY,
@@ -54,6 +60,11 @@ CREATE TABLE dw.dim_supplier (
     effective_to        DATE               NOT NULL,
     is_current          BIT                NOT NULL
 );
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ux_dim_supplier_supplier_id_effective_from')
+    CREATE UNIQUE INDEX ux_dim_supplier_supplier_id_effective_from
+        ON dw.dim_supplier (supplier_id, effective_from) INCLUDE (effective_to);
 GO
 
 IF OBJECT_ID(N'dw.dim_location', N'U') IS NULL

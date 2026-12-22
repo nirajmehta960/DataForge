@@ -61,6 +61,17 @@ TABLES: dict[str, Table] = {
             ("is_active", "flag"),
         ],
     ),
+    # Dated list-price history of sellable items (one row per price version); feeds SCD2 dim_item.
+    "ref.item_price_history": Table(
+        "PWS",
+        [
+            ("item_price_history_id", "int"),
+            ("item_id", "int"),
+            ("effective_from", "date"),
+            ("effective_to", "date"),
+            ("list_price", "dec2"),
+        ],
+    ),
     "ref.department": Table("REF", [("department_id", "int"), ("department_name", "text")]),
     "ref.reason_code": Table(
         "REF", [("reason_code", "text"), ("description", "text"), ("reason_category", "text")]
@@ -357,6 +368,7 @@ FOREIGN_KEYS: list[ForeignKey] = [
         "product_department_id",
     ),
     ForeignKey("ref.item", "category_id", "ref.item_category", "category_id"),
+    ForeignKey("ref.item_price_history", "item_id", "ref.item", "item_id"),
     ForeignKey("ref.service_area", "state_code", "ref.state", "state_code"),
     ForeignKey("ref.service_area", "location_id", "ref.location", "location_id"),
     ForeignKey("proc.supplier_item", "supplier_id", "proc.supplier", "supplier_id"),

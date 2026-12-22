@@ -63,7 +63,7 @@ demand:
       payment_type_shares: { TRANSFER: 1.0 }
 
 fulfilment:
-  backorder_cancel_days: 21
+  backorder_cancel_days: 21   # unshipped orders are canceled once open more than this many days
   clearance_days_of_supply: 120
   clearance_rate: [0.25, 0.40]
   rop_history_days: 90
