@@ -21,11 +21,11 @@ Every dashboard targets a **moderate-to-advanced** portfolio level with **4 to 6
 | a | [01_executive_overview_plan.md](01_executive_overview_plan.md) | 4 visible + 1 tooltip | Finance lead (all contribute) | `KPI-EXE-01` to `KPI-EXE-06` | Cross-functional scorecard, indexed Spend vs Output vs Revenue, risk monitor, decomposition tree |
 | b | [02_finance_dashboard_plan.md](02_finance_dashboard_plan.md) | 6 visible + 1 drill-through + 1 tooltip | Finance lead | `KPI-FIN-01` to `KPI-FIN-15` | P&L waterfall, margin drivers, OpEx, Budget vs Actual & Committed, AR/AP ageing, cash flow & DSO/DPO |
 | c | [03_procurement_dashboard_plan.md](03_procurement_dashboard_plan.md) | 6 visible + 2 drill-through + 1 tooltip | Procurement lead | `KPI-PRO-01` to `KPI-PRO-11`, `KPI-FIN-10`, `KPI-FIN-11` | Spend Pareto, PO pipeline & ageing, supplier OTD/rejections, price trend & PPV, three-way match workbench |
-| d | [04_inventory_dashboard_plan.md](04_inventory_dashboard_plan.md) | 5 visible + 1 drill-through + 1 tooltip | Procurement lead (supply chain lead reviews) | `KPI-INV-01` to `KPI-INV-08`, `KPI-FIN-07` (transfer part) | Semi-additive stock value/qty, turnover, stockouts, reorder action list, slow-moving 90+ day stock, transfers |
+| d | [04_inventory_dashboard_plan.md](04_inventory_dashboard_plan.md) | 5 visible + 1 drill-through + 1 tooltip | Supply chain lead (procurement lead reviews) | `KPI-INV-01` to `KPI-INV-08`, `KPI-FIN-07` (transfer part) | Semi-additive stock value/qty, turnover, stockouts, reorder action list, slow-moving 90+ day stock, transfers |
 | e | [05_supply_chain_dashboard_plan.md](05_supply_chain_dashboard_plan.md) | 6 visible + 1 drill-through + 1 tooltip | Supply chain lead | `KPI-SCO-01` to `KPI-SCO-05`, `KPI-FIN-06` | Fulfillment funnel, customer OTIF, ship-mode delivery variance, US regional map, freight economics, demand seasonality |
 | f | [06_manufacturing_dashboard_plan.md](06_manufacturing_dashboard_plan.md) | 5 visible + 1 drill-through + 1 tooltip | Supply chain lead | `KPI-SCO-06` to `KPI-SCO-11`, `KPI-EXE-05` | Plan attainment, yield & scrap, delay reasons, supplier-to-plant delay impact, material usage vs BOM |
 
-**Total suite:** 32 visible pages, 7 hidden drill-through pages, and 6 custom report-page tooltips covering all 51 KPIs.
+**Total suite:** 32 visible pages, 6 hidden drill-through pages, and 6 custom report-page tooltips covering all 51 KPIs.
 
 ---
 
@@ -44,13 +44,13 @@ The current 8 views in `sql/dw/08_create_rpt_views.sql` (`rpt.vw_sales_performan
 
 ### 2.2 Reporting Layer Decision (Keep `rpt.*` Contract Intact)
 
-Per the project architecture, Power BI reads **only** from the `rpt` schema in `DF_DW` (never directly from `dw` tables), keeping the warehouse insulated from future Snowflake migration in Phase 7.
+Per the project architecture, Power BI reads **only** from the `rpt` schema in `DF_DW` (never directly from `dw` tables), keeping the warehouse insulated from future Snowflake migration in Phase 4.
 
 To enable a clean star schema **and** close every KPI gap between the 8 existing `rpt.*` views and the 51 KPIs in `kpi_dictionary.csv`, use thin pass-through views in `sql/dw/10_create_pbi_star_views.sql` (detailed in Section 3).
 
 **Recommended deployment option:**
 
-a. **Option A (Recommended — Multi-Domain Star Schema):** Expose all 15 `dw.dim_*` tables and 18 `dw.fact_*` tables as thin `rpt.vw_dim_*` and `rpt.vw_fact_*` views (plus `rpt.vw_bom_standard` for `KPI-SCO-11` BOM comparison). Build **one shared semantic model** (`DataForge_Model.pbip`) and publish **either** one tabbed workbook per domain (thin reports connected to the published semantic model) **or** grouped PBIP report pages sharing the same TMDL model.
+a. **Option A (Recommended — Multi-Domain Star Schema):** Expose all 15 `dw.dim_*` tables and 18 `dw.fact_*` tables as thin `rpt.vw_dim_*` and `rpt.vw_fact_*` views, plus `rpt.vw_dim_component` (the 13 raw-material components, a 16th dimension view) and `rpt.vw_bom_standard` for `KPI-SCO-11` BOM comparison. Build **one shared semantic model** (`bi/powerbi/DataForge.pbip`) and publish **either** one tabbed workbook per domain (thin reports connected to the published semantic model) **or** grouped PBIP report pages sharing the same TMDL model in `DataForge.SemanticModel/definition/tables/`.
 
 b. **Option B (Immediate Quick Start — Existing 8 `rpt.*` Views Only):** Connect immediately after running `sql/dw/01` through `09` to build initial prototypes. Note which KPIs require extra views (listed in Section 3.1).
 
@@ -81,18 +81,20 @@ Exact values confirmed in `sql/dw/04_load_dimensions.sql`, `sql/dw/06_load_p2p_a
 | # | Column | Verified Distinct Values |
 |---|---|---|
 | a | `location_code` | `PLANT` (Canton, OH), `DC_WEST` (Ontario, CA), `DC_CENTRAL` (Dallas, TX), `DC_EAST` (Harrisburg, PA), `DC_SOUTHEAST` (Atlanta, GA) |
-| b | `department_name` | `Procurement`, `Warehouse and Inventory`, `Manufacturing`, `Supply Chain and Logistics`, `Sales`, `Finance` |
-| c | `expense_category` | `SALARIES`, `RENT`, `UTILITIES`, `OTHER` |
-| d | `budget_type` | `OPERATING`, `PURCHASING` |
-| e | `po_status` | `OPEN`, `PARTIALLY_RECEIVED`, `CLOSED`, `CANCELED` |
-| f | `movement_type_code` | `OPENING_BALANCE`, `PURCHASE_RECEIPT`, `PRODUCTION_RECEIPT`, `TRANSFER_IN`, `PRODUCTION_ISSUE`, `TRANSFER_OUT`, `SALES_SHIPMENT` |
+| b | `department_name` | `Procurement`, `Warehouse and Inventory`, `Manufacturing`, `Supply Chain and Logistics`, `Sales`, `Finance`, plus `Unknown` |
+| c | `expense_category` | `SALARIES`, `RENT`, `UTILITIES`, `OTHER`, plus `UNKNOWN` |
+| d | `budget_type` | `OPERATING`, `PURCHASING`, plus `UNKNOWN` on the `-1` row |
+| e | `po_status` | `OPEN`, `PARTIALLY_RECEIVED`, `CLOSED`, `CANCELED`, plus `UNKNOWN` |
+| f | `movement_type_code` | `OPENING_BALANCE`, `PURCHASE_RECEIPT`, `PRODUCTION_RECEIPT`, `TRANSFER_IN`, `PRODUCTION_ISSUE`, `TRANSFER_OUT`, `SALES_SHIPMENT`, plus `UNKNOWN` |
 | g | `match_status` | `MATCHED`, `PRICE_VARIANCE`, `QTY_VARIANCE`, `BOTH_VARIANCE`, `DUPLICATE` |
 | h | `reason_code` (`PRODUCTION_DELAY`) | `MATERIAL_SHORTAGE`, `EQUIPMENT_ISSUE` |
 | i | `reason_code` (`RECEIPT_REJECTION`) | `DAMAGED`, `WRONG_SPEC`, `LATE_SHIPMENT` |
-| j | `bucket_name` (`dim_ageing_bucket`) | `Current` (`1`), `1-30 Days` (`2`), `31-60 Days` (`3`), `61-90 Days` (`4`), `90+ Days` (`5`) |
-| k | `delivery_status` | `ON_TIME`, `ADVANCE`, `LATE` |
-| l | `segment` | `CONSUMER`, `BUSINESS`, `INSTITUTION` |
-| m | `item_class` | `AP`, `AR` |
+| j | `reason_code` (key `-1`) | `NONE`: the value on accepted receipts and on-time production orders |
+| k | `bucket_name` (`dim_ageing_bucket`) | `Current` (`1`), `1-30 Days` (`2`), `31-60 Days` (`3`), `61-90 Days` (`4`), `90+ Days` (`5`), plus `Unknown` (key `-1`, `sort_order` `99`) |
+| l | `delivery_status` | `ON_TIME`, `ADVANCE`, `LATE` |
+| m | `segment` | `CONSUMER`, `BUSINESS`, `INSTITUTION`, plus `UNKNOWN` |
+| n | `item_class` | `AP`, `AR` |
+| o | `region` (`dim_geography`) | `WEST`, `MIDWEST`, `SOUTH`, `NORTHEAST`, plus `UNKNOWN` (upper case) |
 
 ---
 
@@ -107,13 +109,13 @@ Exact values confirmed in `sql/dw/04_load_dimensions.sql`, `sql/dw/06_load_p2p_a
 | Owner | Supply chain lead |
 | Files | `sql/dw/10_create_pbi_star_views.sql` (new) |
 | Consumes | a. `dw.dim_*` tables created in `sql/dw/02_create_dimensions.sql`<br>b. `dw.fact_*` tables created in `sql/dw/03_create_facts.sql`<br>c. `DF_ERP.mfg.bom` loaded in `sql/erp/05_load_truth_data.sql` |
-| Produces | a. 15 `rpt.vw_dim_*` views<br>b. 18 `rpt.vw_fact_*` views<br>c. `rpt.vw_bom_standard` view |
+| Produces | a. 16 `rpt.vw_dim_*` views (15 pass-through plus `rpt.vw_dim_component`)<br>b. 18 `rpt.vw_fact_*` views<br>c. `rpt.vw_bom_standard` view<br>Total with the 8 original views: 43 = 8 + 16 + 18 + 1 |
 
 #### 4.1.1 Write the dimension and fact pass-through views
 
 Create `sql/dw/10_create_pbi_star_views.sql` using `CREATE OR ALTER VIEW rpt.vw_<name> AS SELECT ... FROM dw.<name>;` with explicit column lists (never `SELECT *`). Include these key rules:
 
-a. In `rpt.vw_dim_date`, filter `WHERE date_key <> -1` or keep `-1` and hide it via a Power BI report-level/semantic check so continuous time-intelligence functions (`DATESYTD`, `SAMEPERIODLASTYEAR`) work without blank-date errors. Recommended: keep `date_key = -1` out of the `Calendar` table in Power Query and handle missing dates in measures using `COALESCE`.
+a. `rpt.vw_dim_date` already excludes the `date_key = -1` unknown row (0 rows), so time-intelligence functions (`DATESYTD`, `SAMEPERIODLASTYEAR`) work without blank-date errors. No extra filter is needed in Power Query.
 
 b. In `rpt.vw_dim_date`, confirm `full_date` spans `2009-01-01` through `2020-12-31` continuously with no gaps (required for Power BI **Mark as Date Table**).
 
@@ -121,13 +123,15 @@ c. In `rpt.vw_bom_standard`, expose current `product_item_key`, `component_item_
 
 d. Keep `rpt.vw_dim_item` and `rpt.vw_dim_supplier` with **both** SCD2 surrogate keys (`item_key`, `supplier_key`) and business keys (`item_code`, `supplier_code`), plus `is_current` and `effective_from`/`effective_to`. Historical facts join on the surrogate key in force at the transaction date.
 
+e. `Dim Item` holds **one row per list-price version** (about 1,200 rows for 104 items; `list_price` is the only SCD2-tracked attribute, from `DF_ERP.ref.item_price_history`). Put `item_code`, `item_name`, `category_name` or `product_department_name` on visuals and slicers, never `item_key`, so all versions of an item roll up together. Show `list_price` only next to a date, or filter `is_current = TRUE` for today's price. `Dim Supplier` has one version per supplier in the current data; versions appear only when a tracked supplier attribute changes in `DF_ERP`.
+
 #### 4.1.2 Verification
 
 a. Run `sql/dw/10_create_pbi_star_views.sql` in SSMS against `DF_DW`. Expected result: zero errors.
 
 b. Run `SELECT name FROM DF_DW.sys.views WHERE schema_id = SCHEMA_ID('rpt') ORDER BY name;` in SSMS. Expected result: 8 original views plus 35 new star/reference views (including `rpt.vw_dim_component`, **43 total**).
 
-c. Run `SELECT MIN(full_date), MAX(full_date), COUNT(*) FROM rpt.vw_dim_date WHERE date_key <> -1;`. Expected result: `2009-01-01`, `2020-12-31`, `4383` rows (exact continuous day count).
+c. Run `SELECT MIN(full_date), MAX(full_date), COUNT(*) FROM rpt.vw_dim_date;`. Expected result: `2009-01-01`, `2020-12-31`, `4383` rows (exact continuous day count).
 
 ---
 
@@ -138,7 +142,7 @@ c. Run `SELECT MIN(full_date), MAX(full_date), COUNT(*) FROM rpt.vw_dim_date WHE
 | Field | Value |
 |---|---|
 | Owner | Finance lead (with supply chain lead skeleton) |
-| Files | a. `bi/powerbi/DataForge.pbip`<br>b. `bi/powerbi/DataForge.SemanticModel/` (TMDL text files)<br>c. `bi/powerbi/DataForge.Report/` (PBIR JSON files)<br>d. `bi/powerbi/theme/dataforge_theme.json` |
+| Files | a. `bi/powerbi/DataForge.pbip`<br>b. `bi/powerbi/DataForge.SemanticModel/definition/tables/` (TMDL text files, one per table; relationships in `definition/relationships.tmdl`)<br>c. `bi/powerbi/DataForge.Report/` (PBIR JSON files)<br>d. `bi/powerbi/theme/dataforge_theme.json` |
 | Consumes | a. `rpt.vw_dim_*`, `rpt.vw_fact_*`, and `rpt.vw_bom_standard` from task 4.1 |
 | Produces | a. Base Import-mode semantic model with parameters, relationships, date table, and empty measure tables |
 
@@ -154,7 +158,7 @@ Use `Sql.Database(p_ServerName, p_DatabaseName)` in every query.
 
 #### 4.2.2 Mark `Dim Date` and Sort Columns
 
-a. In **Power Query**, filter `Dim Date` (`rpt.vw_dim_date`) to `date_key <> -1` and restrict to `2009-01-01` through `2020-12-31`.
+a. Load `Dim Date` (`rpt.vw_dim_date`) as is. The view already excludes `date_key = -1` and spans `2009-01-01` through `2020-12-31`.
 
 b. Right-click `Dim Date` -> **Mark as date table** -> select `full_date`.
 
@@ -198,12 +202,14 @@ All relationships are **Many-to-One (`*:1`)**, **Single cross-filter direction**
 | k | `Fact Inventory Movement` | `movement_date_key` | — | `Item`, `Location`, `Movement Type` | — |
 | l | `Fact Inventory Daily` | `date_key` | — | `Item`, `Location` | — |
 | m | `Fact Stock Transfer` | `ship_date_key` | `receipt_date_key` | `Item`, `Location` (`to_location_key`) | `Location` (`from_location_key`) |
-| n | `Fact Production Order` | `completion_date_key` | `planned_start_date_key` | `Item`, `Location`, `Reason Code`, `Supplier` (`delay_supplier_key`) | — |
-| o | `Fact Production Issue` | `issue_date_key` | — | `Item` (`product_item_key`), `Location` | `Item` (`component_item_key`) |
+| n | `Fact Production Order` | `completion_date_key` | `planned_start_date_key` (delay measures `KPI-SCO-09`, `KPI-SCO-10` and `KPI-EXE-05` are defined by planned start, so they must use `USERELATIONSHIP` on it) | `Item`, `Location`, `Reason Code`, `Supplier` (`delay_supplier_key`) | — |
+| o | `Fact Production Issue` | `issue_date_key` | — | `Item` (`product_item_key`), `Dim Component` (`component_item_key`, from `rpt.vw_dim_component`, 13 rows), `Location` | — |
 | p | `Fact Open Item Monthly` | `month_end_date_key` | — | `Supplier`, `Customer`, `Geography`, `Ageing Bucket` | — |
 | q | `Fact Budget` | `budget_date_key` | — | `Department`, `Budget Type` | — |
 | r | `Fact Operating Expense` | `expense_date_key` | — | `Department`, `Expense Category` | — |
-| s | `Ref BOM Standard` | — | — | `Item` (`product_item_key`) | `Item` (`component_item_key`) |
+| s | `Ref BOM Standard` | — | — | `Item` (`product_item_key`), `Dim Component` (`component_item_key`) | — |
+
+Rows o and s use a separate, active `Dim Component` instead of an inactive `Dim Item` role, so product and component can sit on one visual.
 
 #### 4.2.4 Organize Dedicated Measure Tables & Display Folders
 
@@ -242,8 +248,18 @@ Create three RLS roles under **Modeling -> Manage roles** (test with **View as**
 | # | Role Name | Table Filtered | DAX Filter Expression | Purpose |
 |---|---|---|---|---|
 | a | `Executive_All` | None | (Unrestricted) | Full visibility for executives and finance lead |
-| b | `Region_Manager` | `Dim Geography` | `[region] = "West"` (clone per region: `West`, `Midwest`, `South`, `Northeast`, or dynamic via `USERPRINCIPALNAME()`) | Restricts sales, shipments, freight, and AR views to one US region |
+| b | `Region_Manager` | `Dim Geography` | `[region] = "WEST"` (clone per region: `WEST`, `MIDWEST`, `SOUTH`, `NORTHEAST`, or dynamic via `USERPRINCIPALNAME()`) | Restricts sales, shipments, freight, and AR views to one US region. AP open items have `geography_key = -1`, so this role hides AP |
 | c | `Location_Manager` | `Dim Location` | `[location_code] = "DC_WEST"` (parameterized by location role) | Restricts inventory, POs, receipts, and production views to one DC or `PLANT` |
+
+Also create the calculated table **`Model Constants`** (**Modeling -> New table**). It is evaluated at refresh, outside RLS, so `[Is Company Scope]` (Finance plan §3.2) can detect a restricted role and blank `[Net Profit]` instead of subtracting company-wide OpEx and expedite cost from one region's revenue:
+
+```dax
+Model Constants =
+ROW (
+    "Geography Rows", COUNTROWS ( 'Dim Geography' ),
+    "Location Rows",  COUNTROWS ( 'Dim Location' )
+)
+```
 
 #### 4.2.7 Verification
 
@@ -251,7 +267,7 @@ a. Refresh all tables in Power BI Desktop. Expected result: zero load errors; `F
 
 b. Open **Model View** and verify zero bidirectional (`<->`) relationships and zero ambiguous dotted paths.
 
-c. Test `Executive_All` and `Region_Manager` via **Modeling -> View as**. Expected result: `Region_Manager` restricts Revenue and Shipments solely to the filtered region.
+c. Test `Executive_All` and `Region_Manager` via **Modeling -> View as**. Expected result: `Region_Manager` restricts Revenue and Shipments solely to the filtered region, `[COGS]` and `[Gross Profit]` follow the region, and `[Net Profit]` is BLANK (use `[Contribution Margin]`).
 
 ---
 
@@ -280,12 +296,14 @@ Use one consistent JSON theme (`bi/powerbi/theme/dataforge_theme.json`) across a
 |---|---|---|---|
 | a | Top Header Bar | `x=0, y=0, w=1280, h=56` | Logo mark (`DataForge`), dynamic page title + active filter summary, last refresh date, Navigation Menu button |
 | b | Left Slim Nav Rail | `x=0, y=56, w=64, h=636` | Icon buttons linking pages within the domain + Home button back to Executive Overview |
-| c | Collapsible Filter Drawer | Bookmark overlay (`x=64, y=56, w=260, h=636`) | Year/Month, Region, Category, Location, Supplier slicers + "Reset Filters" bookmark button (keeps canvas uncluttered!) |
+| c | Collapsible Filter Drawer | Bookmark overlay (`x=64, y=56, w=260, h=636`) | Year/Month, Region, Category, Location, Supplier slicers + "Reset Filters" bookmark button (keeps canvas uncluttered!). A Supplier slicer next to `[Net Profit]` is safe only once the Finance plan's `[Is Company Scope]` also checks `Dim Supplier`, `Dim Purchase Profile` and `Dim Expense Category` |
 | d | KPI Card Strip | `x=80, y=72, w=1184, h=96` | 4 to 6 New Card visuals (`Value`, `YoY %` or `vs PY`, mini SVG sparkline or reference label) |
 | e | Main Visual Canvas | `x=80, y=180, w=1184, h=504` | Max 4 to 5 focused visuals per page (2x2 grid or 1 hero chart + 2 supporting charts + 1 matrix/table) |
 | f | Footer Bar | `x=0, y=692, w=1280, h=28` | Data note: `"Synthetic US sporting-goods dataset (2010-2019, seed 20100101). Calibrated to DataCo structure. No external macro events."` |
 
 ### 5.3 Default Report-Level Filters
+
+On every report, add the report-level filter **`'Dim Date'[is_operating_period] = "2010-2019 Operating"`**. `Dim Date` runs from 2009-01-01 to 2020-12-31, but the facts end at 2019-12-31; without this filter, month-end snapshot measures go blank on the trailing 2020 dates.
 
 Set a default slicer selection of **`2019`** (or `2010-2019` trend with a Year slicer defaulting to `2019` on snapshot/ageing pages and `All` on 10-year trend pages). Clearly show the selected period in a dynamic header subtitle measure:
 
@@ -345,9 +363,15 @@ d. **Sprint 4 (Executive Integration & QA):** Build **Executive Overview (01)** 
 
 Every domain plan closes with a **Verification** table checking 3 sample months (`2014-06`, `2017-11`, `2019-12`) against direct T-SQL queries on `DF_DW`. Start from `sql/dw/09_reconciliation_checks.sql`:
 
-a. Financial reconciliation diffs (`Revenue`, `COGS`, `Supplier Spend`, `Inventory Ending Value 2019-12-31`, `Operating Expenses`) must equal **`0.00`**.
+a. Financial reconciliation diffs (`Revenue`, `COGS`, `Supplier Spend`, `Inventory Ending Value 2019-12-31`, `Operating Expenses`) must equal **`0.00`**. Supplier Spend (`KPI-PRO-01`) excludes duplicate invoice lines (`match_status = 'DUPLICATE'`), but script `09` compares the total that includes them. So the dashboard total (`243,917,186.29`) must equal the `09` figure (`245,041,508.63`) minus `1,124,322.34`, or equal this query:
 
-b. Gross Profit Margin across every product department and year must remain between **`33.8%` and `46.5%`**.
+```sql
+SELECT SUM(line_amount) AS supplier_spend
+FROM DF_DW.rpt.vw_fact_supplier_invoice_line
+WHERE match_status <> 'DUPLICATE';
+```
+
+b. Gross Profit Margin across every product department and year must remain between **`33.9%` and `46.5%`**.
 
 c. Every visible page must render in **under 2.0 seconds** in **Performance Analyzer** (`View -> Performance Analyzer -> Start recording -> Refresh visuals`).
 
@@ -355,11 +379,11 @@ d. Run **DAX Studio -> View Metrics** (VertiPaq Analyzer) to confirm total `.pbi
 
 ---
 
-## 8. Excluded from Phase 6 (Handled Later)
+## 8. Excluded from Phase 3 (Handled Later)
 
-a. **Azure Data Factory / Snowflake DirectQuery or Hybrid tables:** deferred to **Phase 7**.
+a. **Azure Data Factory / Snowflake DirectQuery or Hybrid tables:** deferred to **Phase 4**.
 
-b. **ML forecast overlays (demand forecasting, churn, anomaly detection scores):** deferred to **Phase 8** (`data/feature/`).
+b. **ML forecast overlays (demand forecasting, churn, anomaly detection scores):** deferred to **Phase 5** (`data/feature/`).
 
 c. **General Ledger trial balance & month-end close / tax / depreciation:** out of scope per `business_requirements.md`.
 
