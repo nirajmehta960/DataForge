@@ -441,11 +441,16 @@ class _Engine:
             self.queues[dc] = remaining
 
     def _cancel_backorders(self, day: date) -> None:
+        """Cancel orders still unshipped more than backorder_cancel_days after the order day.
+
+        Runs after the day's shipping, so with 21 days an order has a last chance to ship on day 22
+        and is canceled at the end of that day.
+        """
         limit = timedelta(days=self.fulfil.backorder_cancel_days)
         for dc in self.dcs:
             remaining = []
             for oi in self.queues[dc]:
-                if day - self.order_day[oi] >= limit:
+                if day - self.order_day[oi] > limit:
                     self.status[oi] = "CANCELED"
                     for li in range(self.line_start[oi], self.line_end[oi]):
                         self.waiting[self.line_item[li], dc] -= self.line_qty[li]
