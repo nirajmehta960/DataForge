@@ -35,10 +35,10 @@ LEFT JOIN (
 ) pr ON pr.production_order_id = mo.production_order_id
 LEFT JOIN DF_ERP.[proc].purchase_order_line pol ON pol.po_line_id = mo.delayed_by_po_line_id
 LEFT JOIN DF_ERP.[proc].purchase_order po ON po.po_id = pol.po_id
-LEFT JOIN dw.dim_item di ON di.item_id = mo.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_item di ON di.item_id = mo.item_id AND mo.planned_start_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = mo.location_id
 LEFT JOIN dw.dim_reason_code drc ON drc.reason_code = mo.delay_reason_code
-LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND ds.is_current = 1;
+LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND po.po_date BETWEEN ds.effective_from AND ds.effective_to;
 GO
 
 TRUNCATE TABLE dw.fact_production_issue;
@@ -64,8 +64,8 @@ LEFT JOIN (
     WHERE transaction_type = 'PRODUCTION_ISSUE'
     GROUP BY production_issue_id
 ) tx ON tx.production_issue_id = pi.production_issue_id
-LEFT JOIN dw.dim_item dpi ON dpi.item_id = mo.item_id AND dpi.is_current = 1
-LEFT JOIN dw.dim_item dci ON dci.item_id = pi.component_item_id AND dci.is_current = 1
+LEFT JOIN dw.dim_item dpi ON dpi.item_id = mo.item_id AND pi.issue_date BETWEEN dpi.effective_from AND dpi.effective_to
+LEFT JOIN dw.dim_item dci ON dci.item_id = pi.component_item_id AND pi.issue_date BETWEEN dci.effective_from AND dci.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = mo.location_id;
 GO
 
@@ -126,7 +126,7 @@ SELECT
     CASE WHEN r.closing_qty <= 0 THEN 1 ELSE 0 END,
     CASE WHEN r.closing_qty < r.reorder_point THEN 1 ELSE 0 END
 FROM running r
-LEFT JOIN dw.dim_item di ON di.item_id = r.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_item di ON di.item_id = r.item_id AND r.full_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = r.location_id;
 GO
 
@@ -164,7 +164,7 @@ open_ap AS (
     INNER JOIN ap_inv a
         ON a.invoice_date <= me.month_end
        AND (a.payment_date IS NULL OR a.payment_date > me.month_end)
-    LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = a.supplier_id AND ds.is_current = 1
+    LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = a.supplier_id AND me.month_end BETWEEN ds.effective_from AND ds.effective_to
 ),
 open_ar AS (
     SELECT
