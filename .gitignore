@@ -21,3 +21,9 @@ __pycache__/
 .coverage
 .env
 .github/modernize/
+
+# Power BI Project (PBIP): local settings and the imported-data cache stay on each machine
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# Binary Power BI files: the team commits the PBIP text project only
+*.pbix
