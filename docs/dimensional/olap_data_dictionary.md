@@ -106,7 +106,7 @@ c. Catalog all **43 Power BI reporting views** across [08_create_rpt_views.sql](
 
 ### `dw.dim_date`
 
-- **Description:** Conformed calendar covering opening stock (2009-12-31), 2010-2019 operating years, and trailing Jan 2020 rows. Unknown key = -1.
+- **Description:** Conformed calendar covering opening stock (2009-12-31), 2010-2019 operating years, and boundary dates through 2020-12-31 (the calendar runs 2009-01-01 to 2020-12-31). Unknown key = -1.
 - **Group / SCD:** Dimension (`Static`)  |  **Grain:** One calendar day (2009-01-01 to 2020-12-31)
 - **Source Lineage:** Generated calendar (4,383 days + -1 row)
 - **Primary Key:** `date_key`
@@ -130,10 +130,10 @@ c. Catalog all **43 Power BI reporting views** across [08_create_rpt_views.sql](
 
 ### `dw.dim_item`
 
-- **Description:** Conformed product and raw-material dimension with effective_from/effective_to/is_current history. Unknown key = -1.
+- **Description:** Conformed product and raw-material dimension with effective_from/effective_to/is_current history. One version per list-price period of each sellable item (from `ref.item_price_history`, ~1,200 rows); raw materials keep one version. `list_price` is SCD2-tracked; the other attributes are overwritten on every version (Type 1). Facts reference the version whose date range contains the fact date. Unknown key = -1.
 - **Group / SCD:** Dimension (`SCD2`)  |  **Grain:** One item version
-- **Source Lineage:** DF_ERP.ref.item, ref.item_category, ref.product_department
-- **Primary Key:** `item_key`
+- **Source Lineage:** DF_ERP.ref.item, ref.item_price_history, ref.item_category, ref.product_department
+- **Primary Key:** `item_key`  |  **Unique index:** `ux_dim_item_item_id_effective_from` (`item_id`, `effective_from`)
 
 | # | Column | Data Type | Nullable | Keys | Default / Constraints / Notes |
 |---|---|---|---|---|---|
@@ -154,10 +154,10 @@ c. Catalog all **43 Power BI reporting views** across [08_create_rpt_views.sql](
 
 ### `dw.dim_supplier`
 
-- **Description:** Conformed supplier dimension with effective_from/effective_to/is_current history. Unknown key = -1.
+- **Description:** Conformed supplier dimension with effective_from/effective_to/is_current history. A new version starts (on the supplier's `modified_at` date) when classification, country_code, payment_terms_days or status changes; supplier_name is overwritten. One version per supplier in the current data. Unknown key = -1.
 - **Group / SCD:** Dimension (`SCD2`)  |  **Grain:** One supplier version
 - **Source Lineage:** DF_ERP.[proc].supplier
-- **Primary Key:** `supplier_key`
+- **Primary Key:** `supplier_key`  |  **Unique index:** `ux_dim_supplier_supplier_id_effective_from` (`supplier_id`, `effective_from`)
 
 | # | Column | Data Type | Nullable | Keys | Default / Constraints / Notes |
 |---|---|---|---|---|---|
@@ -420,10 +420,10 @@ c. Catalog all **43 Power BI reporting views** across [08_create_rpt_views.sql](
 | 14 | `ship_days_variance` | `INT` | NOT NULL | - | - |
 | 15 | `delivery_status` | `VARCHAR(40)` | NOT NULL | - | - |
 | 16 | `freight_cost` | `DECIMAL(18,2)` | NOT NULL | - | - |
-| 17 | `is_fulfilled` | `BIT` | NOT NULL | - | - |
-| 18 | `is_late` | `BIT` | NOT NULL | - | - |
-| 19 | `is_on_time` | `BIT` | NOT NULL | - | - |
-| 20 | `is_advance` | `BIT` | NOT NULL | - | - |
+| 17 | `is_fulfilled` | `BIT` | NOT NULL | - | 1 when the order is not `CANCELED` or `SUSPECTED_FRAUD` (every row here shipped). |
+| 18 | `is_late` | `BIT` | NOT NULL | - | `delivery_status = 'LATE'`. |
+| 19 | `is_on_time` | `BIT` | NOT NULL | - | `delivery_status = 'ON_TIME'` only. Customer OTD (KPI-SCO-02) is `is_on_time + is_advance`. |
+| 20 | `is_advance` | `BIT` | NOT NULL | - | `delivery_status = 'ADVANCE'` (delivered early). |
 
 ### `dw.fact_customer_invoice`
 

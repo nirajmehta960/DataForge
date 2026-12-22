@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 2.1 | Verified against Phase 4 synthetic data (2010 to 2019), pending team review | 2026-12-19 | a. [PROJECT_PLAN.md](../../PROJECT_PLAN.md)<br>b. [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3<br>c. [erp_data_model.md](../data-model/erp_data_model.md) version 0.2<br>d. [data_dictionary_and_source_mapping.md](data_dictionary_and_source_mapping.md) version 2.2 |
+| 2.1 | Verified against Phase 2 `dfgen` synthetic data (2010 to 2019), pending team review | 2026-12-19 | a. [PROJECT_PLAN.md](../../PROJECT_PLAN.md)<br>b. [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3<br>c. [erp_data_model.md](../data-model/erp_data_model.md) version 0.2<br>d. [data_dictionary_and_source_mapping.md](data_dictionary_and_source_mapping.md) version 2.2 |
 
 **Purpose:**
 
@@ -234,7 +234,7 @@ Exact KPI formulas are written in the KPI dictionary during the requirements pha
 | # | Source | What the source provides |
 |---|---|---|
 | a | DataCo Smart Supply Chain (public, CC BY 4.0) | Calibration figures only (shipping-mode shares, promised days, lines per order, cancel/fraud shares). No DataCo row is loaded into `DF_ERP`. |
-| b | Synthetic data from `dfgen` (2010 to 2019) | Every operational row across all 32 ERP tables, written as a clean truth dataset (for ETL verification only) and dirty monthly extracts from three imitated systems (`order_management`, `purchasing_warehouse`, `accounting`) plus clean `reference/` files |
+| b | Synthetic data from `dfgen` (2010 to 2019) | Every operational row across all 33 ERP tables, written as a clean truth dataset (for ETL verification only) and dirty monthly extracts from three imitated systems (`order_management`, `purchasing_warehouse`, `accounting`) plus clean `reference/` files |
 
 One fixed seed (`20100101`) regenerates the identical dataset offline with no external macro events or downloaded price indexes. Detail is in [synthetic_data_plan.md](../data/synthetic_data_plan.md) version 0.3 and [data_dictionary_and_source_mapping.md](data_dictionary_and_source_mapping.md) version 2.2.
 
@@ -246,12 +246,12 @@ The project runs in the order below. Each stage finishes before the next starts.
 |---|---|---|---|
 | a | Setup and DataCo calibration | Python 3.12 (`uv`) environment; DataCo calibration profile | Git and GitHub, Python, pandas |
 | b | Requirements | The present document, synthetic data plan v0.3 and source mapping v2.2 | Requirements writing, process mapping |
-| c | ERP data model and synthetic data | Logical model v0.2, `sql/erp/` T-SQL DDL for SSMS, and `dfgen` output for 2010 to 2019 (32 tables, 50 FKs) | Data modeling, SQL Server, T-SQL, Python |
+| c | ERP data model and synthetic data | Logical model v0.2, `sql/erp/` T-SQL DDL for SSMS, and `dfgen` output for 2010 to 2019 (33 tables, 51 FKs) | Data modeling, SQL Server, T-SQL, Python |
 | d | Dimensional model | Bus matrix, star schema, SCD2 policy and `rpt.*` view contracts for `DF_DW` | Kimball dimensional modeling, SCD2, T-SQL |
 | e | Local ETL and warehouse load | Load dirty extracts into `DF_ERP` and build `DF_DW` on Windows SQL Server 2022 via SSMS / T-SQL | SQL Server 2022, SSMS, T-SQL |
 | f | Power BI dashboards | The five dashboards in section 7, connected to `DF_DW` `rpt.*` views | Power BI Desktop, DAX, semantic modeling |
-| g | Cloud move (later, Phase 7) | Rebuild ETL in Azure Data Factory and warehouse in Snowflake; point Power BI at Snowflake | Azure Data Factory, Snowflake |
-| h | AI/ML (later, Phase 8) | Demand forecasting and invoice anomaly detection on the warehouse data | Python, scikit-learn |
+| g | Cloud move (later, Phase 4) | Rebuild ETL in Azure Data Factory and warehouse in Snowflake; point Power BI at Snowflake | Azure Data Factory, Snowflake |
+| h | AI/ML (later, Phase 5) | Demand forecasting and invoice anomaly detection on the warehouse data | Python, scikit-learn |
 
 ### 9.1 Choose the ETL route
 
@@ -286,7 +286,7 @@ In both routes the transformation logic lives in SQL (T-SQL or Snowflake SQL), n
 | b | Month-end close, depreciation, tax, audited statements, multi-currency | v1.0; version 1.1 | Accounting depth beyond the dashboards |
 | c | Cost allocation and full product cost, including labor, energy and overhead | v0.2 BO-01 and section 4.6; v1.0 SRC-06 | Needs an allocation policy and cost data that the dashboards can do without |
 | d | Demand forecasts as business records, and forecast against actual | v0.2 section 4.5 | Forecasting belongs to the AI/ML stage |
-| e | Material requirements planning (MRP), multi-level bills of materials, lot sizing, supplier splits | Project plan, Phase 4 | Reorder points produce credible purchasing and production with far less logic |
+| e | Material requirements planning (MRP), multi-level bills of materials, lot sizing, supplier splits | Project plan, Phase 2 | Reorder points produce credible purchasing and production with far less logic |
 | f | Capacity planning, scheduling, changeovers, downtime, maintenance, labor and machine efficiency (OEE) | v0.2 section 4.3 | No capacity data exists, and none is needed for the dashboards |
 | g | Switching a product between make and buy when capacity is short | v0.2 section 2 | Needs a capacity model |
 | h | Rework, and unused material returned from production | v1.0 sections 3.2 and 7.1 | Scrap alone shows yield |
@@ -300,11 +300,11 @@ In both routes the transformation logic lives in SQL (T-SQL or Snowflake SQL), n
 | p | Combined supplier performance score and supplier ranking | Project plan, Appendix A; v0.2 Q-02 | Needs a business policy on how to weigh price against quality |
 | q | Supplier risk: spend concentration, single-source items | Project plan, Appendix A | An analysis layer to add once the basic procurement KPIs work |
 | r | Warehouse utilization against capacity | Project plan, Appendix A | Needs a capacity model for each distribution center |
-| s | Early-payment discounts, and one payment covering several invoices | Project plan, Phase 4 | One payment per invoice keeps AP simple |
+| s | Early-payment discounts, and one payment covering several invoices | Project plan, Phase 2 | One payment per invoice keeps AP simple |
 | t | Supplier contracts and customer call-off schedules | v0.2 sections 2 and 10 | Not in DataCo |
 | u | Near real-time refresh | v0.2 Q-09 | Daily batch is enough for historical data |
 | v | KPI targets and baselines | v0.2 Q-10 | No real business exists to set targets |
-| w | Building both ETL routes in section 9.1 | Project plan, Phases 5 and 7 | The team builds one route in the first release; the other route is optional later work |
+| w | Building both ETL routes in section 9.1 | Project plan, Phases 3 and 4 | The team builds one route in the first release; the other route is optional later work |
 | x | DataSF and other public datasets that describe another organization | v1.0 SRC-02 | No shared keys with DataCo |
 
 ## 12. State the limitations of the synthetic data

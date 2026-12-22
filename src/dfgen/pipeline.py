@@ -54,8 +54,9 @@ def sales_tables(settings, demand, sim) -> dict[str, pd.DataFrame]:
     status = orders["order_id"].map(sim.order_status)
     shipped_at = sim.tables["sales.shipment"].set_index("order_id")["ship_datetime"]
     backorder = status.eq("CANCELED") & orders["outcome"].eq("OPEN")
+    # the engine cancels on the first day more than backorder_cancel_days after the order
     cancel_at = orders["order_datetime"] + pd.Timedelta(
-        days=settings.fulfilment.backorder_cancel_days
+        days=settings.fulfilment.backorder_cancel_days + 1
     )
     modified = orders["order_id"].map(shipped_at)
     modified = modified.where(modified.notna(), cancel_at.where(backorder))
