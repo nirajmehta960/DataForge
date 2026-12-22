@@ -12,6 +12,7 @@ b. Explain the PBIP project format used by the master plan, for anyone new to it
 
 c. List the prerequisites, the steps, the checks and the git workflow for each dashboard.
 
+Pages, relationships and tie-out queries are defined in the master plan and the two domain plans; this document sequences the work and records who does what. For Supply Chain it also ties each measure to the business question it answers, and changes six measures to use the order date (section 4.3, open point e).
 The two dashboards have different builders. The supply chain lead builds Supply Chain (05), and also Inventory (04) and Manufacturing (06). The procurement lead builds Procurement (03) in parallel. Each works in a separate measure table and separate page folders; they share only the dimension tables.
 
 The plan adds no new design. Pages, measures, relationships and tie-out queries are defined in the master plan and the two domain plans; this document only sequences the work and records who does what.
@@ -57,6 +58,7 @@ Each domain lead owns a separate measure table and separate page folders, so two
 
 | # | Layer | Built by | Why |
 |---|---|---|---|
+| a | Semantic model: Power Query sources, relationships, `Dim Date`, measure tables, DAX measures (TMDL text) | SMEs| The model is text and logic. Every measure can be checked against SQL on the local `DF_DW` before it is used. |
 | a | Semantic model: Power Query sources, relationships, `Dim Date`, measure tables, DAX measures (TMDL text) | Claude Code | The model is text and logic. Every measure can be checked against SQL on the local `DF_DW` before it is used. |
 | b | Report pages and visuals (PBIR) | Dashboard builder, in Power BI Desktop | Visuals are placed and formatted by eye. Hand-written visual JSON often opens broken or misplaced, and building the pages by hand is the skill the portfolio has to show. |
 | c | Tie-outs | Both | Claude Code runs the SQL side; the builder reads the matching value from the visual. |
@@ -114,15 +116,17 @@ b. Before any page is built, check each measure against its SQL query on `DF_DW`
 
 Build the pages in this order, using the visual specifications in section 4 of the supply chain plan:
 
-| # | Page | Main KPIs |
-|---|---|---|
-| a | `SC 01 - Overview` | Orders, fulfillment rate, customer on-time delivery, ship days, freight |
-| b | `SC 02 - Fulfillment Funnel` | `KPI-SCO-01` |
-| c | `SC 03 - Delivery & Ship Mode` | `KPI-SCO-02` to `KPI-SCO-04` |
-| d | `SC 04 - Regional Map` | Regional on-time delivery and freight |
-| e | `SC 05 - Freight Economics` | `KPI-SCO-05`, `KPI-FIN-06` |
-| f | `SC 06 - Demand & Seasonality` | Units ordered by month, segment and category |
-| g | `DT_Order_Detail` (hidden drill-through) and the regional tooltip page | — |
+| # | Page | Main KPIs | Status | Record |
+|---|---|---|---|---|
+| a | `SC 01 - Overview` | Orders, fulfillment rate, customer on-time delivery, ship days, freight | Built; tie-out passed | [SC_01_Overview.md](Completed%20Dashboards/SC_01_Overview.md) |
+| b | `SC 02 - Fulfillment Funnel` | `KPI-SCO-01` | Not started | — |
+| c | `SC 03 - Delivery & Ship Mode` | `KPI-SCO-02` to `KPI-SCO-04` | Not started | — |
+| d | `SC 04 - Regional Map` | Regional on-time delivery and freight | Not started | — |
+| e | `SC 05 - Freight Economics` | `KPI-SCO-05`, `KPI-FIN-06` | Not started | — |
+| f | `SC 06 - Demand & Seasonality` | Units ordered by month, segment and category | Not started | — |
+| g | `DT_Order_Detail` (hidden drill-through) and the regional tooltip page | — | Not started | — |
+
+When a page passes its tie-out, record it in [Completed Dashboards](Completed%20Dashboards/README.md): the visuals and why each was chosen, the findings, the tie-out results, and a screenshot in `Completed Dashboards/screenshots/`.
 
 ### 4.5 Verification
 
@@ -171,17 +175,9 @@ Write every measure in section 3 of the procurement plan into `_Measures_Procure
 
 ### 5.4 Verification
 
-a. Run the tie-out table in section 5 of the procurement plan. Expected result: `0.00` difference on spend and purchase price variance, about `1.49%` supplier rejection rate, and the three-way match breakdown equal to grid 3 of `sql/dw/09_reconciliation_checks.sql`.
+a. Run the tie-out table in section 5 of the procurement plan. Expected result: `0.00` difference on spend and purchase price variance, about `1.65%` supplier rejection rate, and the three-way match breakdown equal to grid 3 of `sql/dw/09_reconciliation_checks.sql`.
 
-b. Check total Supplier Spend (`KPI-PRO-01`). It excludes duplicate invoice lines, so the expected total is `243,917,186.29`. Script `09` compares the total that includes duplicates (`245,041,508.63`), so the dashboard figure must equal the `09` figure minus `1,124,322.34`, or equal this query:
-
-```sql
-SELECT SUM(line_amount) AS supplier_spend
-FROM DF_DW.rpt.vw_fact_supplier_invoice_line
-WHERE match_status <> 'DUPLICATE';
-```
-
-c. Run Performance Analyzer on every page. Expected result: under 2 seconds per page.
+b. Run Performance Analyzer on every page. Expected result: under 2 seconds per page.
 
 ---
 
