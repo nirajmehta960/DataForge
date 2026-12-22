@@ -203,6 +203,7 @@ GO
     SELECT d.year_month, SUM(sil.line_amount) AS proc_spend
     FROM dw.fact_supplier_invoice_line sil
     INNER JOIN dw.dim_date d ON d.date_key = sil.invoice_date_key
+    WHERE sil.is_duplicate_invoice = 0
     GROUP BY d.year_month
 ),
 output AS (
@@ -299,7 +300,7 @@ SELECT
     (SELECT COUNT(DISTINCT supplier_code) FROM dw.dim_supplier WHERE supplier_key <> -1 AND is_current = 1) AS total_suppliers,
     (SELECT COUNT(DISTINCT order_number) FROM dw.fact_sales_order_line WHERE is_revenue_recognised = 1) AS total_shipped_orders,
     (SELECT CAST(SUM(net_amount) AS DECIMAL(18, 2)) FROM dw.fact_sales_order_line WHERE is_revenue_recognised = 1) AS total_revenue,
-    (SELECT CAST(SUM(line_amount) AS DECIMAL(18, 2)) FROM dw.fact_supplier_invoice_line) AS total_procurement_spend,
+    (SELECT CAST(SUM(line_amount) AS DECIMAL(18, 2)) FROM dw.fact_supplier_invoice_line WHERE is_duplicate_invoice = 0) AS total_procurement_spend,
     (SELECT CAST(SUM(closing_value) AS DECIMAL(18, 2)) FROM dw.fact_inventory_daily WHERE date_key = @as_of_date_key) AS ending_inventory_value,
     (SELECT CAST(SUM(open_amount) AS DECIMAL(18, 2)) FROM dw.fact_open_item_monthly WHERE month_end_date_key = @last_me_key AND item_class = 'AR') AS open_ar_latest_me,
     (SELECT CAST(SUM(open_amount) AS DECIMAL(18, 2)) FROM dw.fact_open_item_monthly WHERE month_end_date_key = @last_me_key AND item_class = 'AP') AS open_ap_latest_me;
@@ -643,6 +644,7 @@ p_act AS (
     SELECT d.[year], SUM(sil.line_amount) AS invoiced_spend
     FROM dw.fact_supplier_invoice_line sil
     INNER JOIN dw.dim_date d ON d.date_key = sil.invoice_date_key
+    WHERE sil.is_duplicate_invoice = 0
     GROUP BY d.[year]
 ),
 p_com AS (
@@ -834,6 +836,7 @@ GO
         SUM(sil.price_variance_amount) AS total_ppv
     FROM dw.fact_supplier_invoice_line sil
     INNER JOIN dw.dim_supplier s ON s.supplier_key = sil.supplier_key
+    WHERE sil.is_duplicate_invoice = 0
     GROUP BY s.supplier_code, s.supplier_name, s.classification, s.country_code, s.payment_terms_days
 ),
 ranked AS (
@@ -874,6 +877,7 @@ SELECT
     CAST(100.0 * SUM(sil.line_amount) / NULLIF(SUM(SUM(sil.line_amount)) OVER (), 0) AS DECIMAL(6, 2)) AS share_of_spend_pct
 FROM dw.fact_supplier_invoice_line sil
 INNER JOIN dw.dim_item i ON i.item_key = sil.item_key
+WHERE sil.is_duplicate_invoice = 0
 GROUP BY i.product_department_name, i.category_name, i.item_type
 ORDER BY total_spend DESC;
 GO
@@ -881,28 +885,32 @@ GO
 
 -- 4.3 Comprehensive Supplier Performance Scorecard
 -- KPIs: KPI-PRO-02, KPI-PRO-06, KPI-PRO-08, KPI-PRO-09, KPI-PRO-10, KPI-PRO-11
+-- Facts carry the SCD2 supplier version in force at the event date, so roll every version up to the
+-- supplier (supplier_id) and show it against the current version's attributes.
 ;WITH spend AS (
     SELECT
-        supplier_key,
-        SUM(line_amount) AS total_spend,
-        SUM(price_variance_amount) AS net_ppv,
-        SUM(CASE WHEN match_status <> 'MATCHED' THEN 1 ELSE 0 END) AS exception_lines,
-        SUM(CASE WHEN is_duplicate_invoice = 1 THEN 1 ELSE 0 END) AS duplicate_lines,
+        v.supplier_id,
+        SUM(CASE WHEN f.is_duplicate_invoice = 0 THEN f.line_amount ELSE 0 END) AS total_spend,
+        SUM(CASE WHEN f.is_duplicate_invoice = 0 THEN f.price_variance_amount ELSE 0 END) AS net_ppv,
+        SUM(CASE WHEN f.match_status <> 'MATCHED' THEN 1 ELSE 0 END) AS exception_lines,
+        SUM(CASE WHEN f.is_duplicate_invoice = 1 THEN 1 ELSE 0 END) AS duplicate_lines,
         COUNT(*) AS invoice_lines
-    FROM dw.fact_supplier_invoice_line
-    GROUP BY supplier_key
+    FROM dw.fact_supplier_invoice_line f
+    INNER JOIN dw.dim_supplier v ON v.supplier_key = f.supplier_key
+    GROUP BY v.supplier_id
 ),
 gr AS (
     SELECT
-        supplier_key,
+        v.supplier_id,
         COUNT(*) AS receipt_lines,
-        SUM(CASE WHEN is_on_time = 1 THEN 1 ELSE 0 END) AS on_time_lines,
-        AVG(lead_time_days * 1.0) AS avg_lead_time_days,
-        AVG(days_late_vs_expected * 1.0) AS avg_days_late,
-        SUM(received_quantity) AS received_qty,
-        SUM(rejected_quantity) AS rejected_qty
-    FROM dw.fact_goods_receipt_line
-    GROUP BY supplier_key
+        SUM(CASE WHEN f.is_on_time = 1 THEN 1 ELSE 0 END) AS on_time_lines,
+        AVG(f.lead_time_days * 1.0) AS avg_lead_time_days,
+        AVG(f.days_late_vs_expected * 1.0) AS avg_days_late,
+        SUM(f.received_quantity) AS received_qty,
+        SUM(f.rejected_quantity) AS rejected_qty
+    FROM dw.fact_goods_receipt_line f
+    INNER JOIN dw.dim_supplier v ON v.supplier_key = f.supplier_key
+    GROUP BY v.supplier_id
 )
 SELECT
     s.supplier_code,
@@ -919,8 +927,8 @@ SELECT
     CAST(100.0 * sp.exception_lines / NULLIF(sp.invoice_lines, 0) AS DECIMAL(6, 2)) AS match_exception_pct,
     COALESCE(sp.duplicate_lines, 0) AS duplicate_invoice_lines
 FROM dw.dim_supplier s
-LEFT JOIN spend sp ON sp.supplier_key = s.supplier_key
-LEFT JOIN gr g ON g.supplier_key = s.supplier_key
+LEFT JOIN spend sp ON sp.supplier_id = s.supplier_id
+LEFT JOIN gr g ON g.supplier_id = s.supplier_id
 WHERE s.supplier_key <> -1
   AND s.is_current = 1
 ORDER BY total_spend DESC;
@@ -1462,22 +1470,27 @@ GO
 
 -- 7.5 Actual Raw Material Consumed per Good Unit vs Standard BOM
 -- KPI: KPI-SCO-11 (Reads DF_ERP.mfg.bom for standard quantity_per_unit)
+-- Aggregated by item_id, not item_key: dim_item is SCD2 (one key per list-price version), and orders
+-- and issues pick their version by different dates.
 ;WITH prod_good AS (
     SELECT
-        mo.item_key AS product_item_key,
+        v.item_id AS product_item_id,
         SUM(mo.good_quantity) AS total_good_qty
     FROM dw.fact_production_order mo
+    INNER JOIN dw.dim_item v ON v.item_key = mo.item_key
     WHERE mo.completion_date_key <> -1
-    GROUP BY mo.item_key
+    GROUP BY v.item_id
 ),
 mat_issued AS (
     SELECT
-        pi.product_item_key,
-        pi.component_item_key,
+        vp.item_id AS product_item_id,
+        vc.item_id AS component_item_id,
         SUM(pi.issued_quantity) AS total_issued_qty,
         SUM(pi.issue_value) AS total_issue_value
     FROM dw.fact_production_issue pi
-    GROUP BY pi.product_item_key, pi.component_item_key
+    INNER JOIN dw.dim_item vp ON vp.item_key = pi.product_item_key
+    INNER JOIN dw.dim_item vc ON vc.item_key = pi.component_item_key
+    GROUP BY vp.item_id, vc.item_id
 )
 SELECT TOP (30)
     p.item_code AS product_code,
@@ -1492,9 +1505,9 @@ SELECT TOP (30)
     CAST(100.0 * ((mi.total_issued_qty / NULLIF(pg.total_good_qty, 0)) - bom.quantity_per_unit)
         / NULLIF(bom.quantity_per_unit, 0) AS DECIMAL(8, 2)) AS usage_variance_pct
 FROM mat_issued mi
-INNER JOIN prod_good pg ON pg.product_item_key = mi.product_item_key
-INNER JOIN dw.dim_item p ON p.item_key = mi.product_item_key
-INNER JOIN dw.dim_item c ON c.item_key = mi.component_item_key
+INNER JOIN prod_good pg ON pg.product_item_id = mi.product_item_id
+INNER JOIN dw.dim_item p ON p.item_id = mi.product_item_id AND p.is_current = 1
+INNER JOIN dw.dim_item c ON c.item_id = mi.component_item_id AND c.is_current = 1
 LEFT JOIN DF_ERP.mfg.bom bom
     ON bom.finished_item_id = p.item_id
    AND bom.component_item_id = c.item_id

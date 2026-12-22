@@ -59,7 +59,40 @@ GROUP BY match_status
 ORDER BY line_count DESC;
 GO
 
--- 4. Gross margin by product department and year (expected 33.8% to 46.5%)
+-- 3b. SCD2 integrity: every count should be 0.
+--     gaps/overlaps: consecutive versions of an item/supplier must touch (next from = previous to + 1)
+--     current_rows: exactly one is_current version per item/supplier
+--     version_count_diff: dim_item versions vs DF_ERP price-history rows (+ items without history)
+--     out_of_range_facts: fact rows whose item version does not cover the fact date
+;WITH iv AS (
+    SELECT item_id, effective_from, effective_to,
+           LEAD(effective_from) OVER (PARTITION BY item_id ORDER BY effective_from) AS next_from
+    FROM dw.dim_item WHERE item_key <> -1
+),
+sv AS (
+    SELECT supplier_id, effective_from, effective_to,
+           LEAD(effective_from) OVER (PARTITION BY supplier_id ORDER BY effective_from) AS next_from
+    FROM dw.dim_supplier WHERE supplier_key <> -1
+)
+SELECT
+    -- compare against next_from - 1 day: effective_to + 1 day overflows on the open-ended 9999-12-31
+    (SELECT COUNT(*) FROM iv WHERE next_from IS NOT NULL AND DATEADD(DAY, -1, next_from) <> effective_to) AS item_gaps_or_overlaps,
+    (SELECT COUNT(*) FROM sv WHERE next_from IS NOT NULL AND DATEADD(DAY, -1, next_from) <> effective_to) AS supplier_gaps_or_overlaps,
+    (SELECT COUNT(*) FROM (SELECT item_id FROM dw.dim_item WHERE item_key <> -1 GROUP BY item_id
+                           HAVING SUM(CAST(is_current AS INT)) <> 1) x) AS item_current_rows_bad,
+    (SELECT COUNT(*) FROM (SELECT supplier_id FROM dw.dim_supplier WHERE supplier_key <> -1 GROUP BY supplier_id
+                           HAVING SUM(CAST(is_current AS INT)) <> 1) x) AS supplier_current_rows_bad,
+    (SELECT COUNT(*) FROM dw.dim_item WHERE item_key <> -1)
+      - (SELECT COUNT(*) FROM DF_ERP.ref.item_price_history)
+      - (SELECT COUNT(*) FROM DF_ERP.ref.item i
+         WHERE NOT EXISTS (SELECT 1 FROM DF_ERP.ref.item_price_history h WHERE h.item_id = i.item_id)) AS item_version_count_diff,
+    (SELECT COUNT(*) FROM dw.fact_sales_order_line f
+     INNER JOIN dw.dim_date d ON d.date_key = f.order_date_key
+     INNER JOIN dw.dim_item i ON i.item_key = f.item_key
+     WHERE d.full_date NOT BETWEEN i.effective_from AND i.effective_to) AS sales_line_out_of_range_facts;
+GO
+
+-- 4. Gross margin by product department and year (expected 33.9% to 46.5%)
 SELECT
     product_department_name,
     ship_year,

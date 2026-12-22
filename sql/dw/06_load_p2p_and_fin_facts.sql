@@ -26,7 +26,7 @@ LEFT JOIN (
     FROM DF_ERP.[proc].purchase_order_line
     GROUP BY po_id
 ) pol ON pol.po_id = po.po_id
-LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND ds.is_current = 1
+LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND po.po_date BETWEEN ds.effective_from AND ds.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = po.location_id
 LEFT JOIN dw.dim_purchase_profile dpp ON dpp.po_status = po.status;
 GO
@@ -52,8 +52,8 @@ SELECT
     CAST(ROUND(pol.ordered_quantity * pol.unit_price, 2) AS DECIMAL(18, 2))
 FROM DF_ERP.[proc].purchase_order_line pol
 INNER JOIN DF_ERP.[proc].purchase_order po ON po.po_id = pol.po_id
-LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND ds.is_current = 1
-LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND po.po_date BETWEEN ds.effective_from AND ds.effective_to
+LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND po.po_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = po.location_id
 LEFT JOIN dw.dim_purchase_profile dpp ON dpp.po_status = po.status;
 GO
@@ -90,12 +90,15 @@ LEFT JOIN (
     GROUP BY po_line_id
 ) gr ON gr.po_line_id = pol.po_line_id
 LEFT JOIN (
-    SELECT po_line_id, SUM(invoiced_quantity) AS inv_qty, SUM(line_amount) AS inv_val
-    FROM DF_ERP.fin.supplier_invoice_line
-    GROUP BY po_line_id
+    -- Duplicate (-DUP) invoices are billing errors, not spend against the PO line.
+    SELECT sil.po_line_id, SUM(sil.invoiced_quantity) AS inv_qty, SUM(sil.line_amount) AS inv_val
+    FROM DF_ERP.fin.supplier_invoice_line sil
+    INNER JOIN DF_ERP.fin.supplier_invoice si ON si.supplier_invoice_id = sil.supplier_invoice_id
+    WHERE si.supplier_invoice_number NOT LIKE '%-DUP'
+    GROUP BY sil.po_line_id
 ) inv ON inv.po_line_id = pol.po_line_id
-LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND ds.is_current = 1
-LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND po.po_date BETWEEN ds.effective_from AND ds.effective_to
+LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND po.po_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = po.location_id
 LEFT JOIN dw.dim_purchase_profile dpp ON dpp.po_status = po.status;
 GO
@@ -126,22 +129,81 @@ FROM DF_ERP.[proc].goods_receipt_line grl
 INNER JOIN DF_ERP.[proc].goods_receipt gr ON gr.receipt_id = grl.receipt_id
 INNER JOIN DF_ERP.[proc].purchase_order_line pol ON pol.po_line_id = grl.po_line_id
 INNER JOIN DF_ERP.[proc].purchase_order po ON po.po_id = pol.po_id
-LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND ds.is_current = 1
-LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = po.supplier_id AND gr.receipt_date BETWEEN ds.effective_from AND ds.effective_to
+LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND gr.receipt_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = gr.location_id
 LEFT JOIN dw.dim_reason_code drc ON drc.reason_code = grl.rejection_reason_code;
 GO
 
+-- Three-way match (KPI-PRO-11). Supplier invoices bill individual receipts, and a PO line can be
+-- received (and invoiced) several times, so each invoice line is matched cumulatively at PO-line level:
+--   cum_invoiced_qty = non-duplicate quantity invoiced on the PO line up to and including this line
+--   accepted_qty_asof = quantity accepted on the PO line on or before this invoice date
+--   excess_qty        = MAX(0, cum_invoiced_qty - accepted_qty_asof)
+-- The quantity variance of a line is the over-billed quantity it adds (excess_qty minus the previous
+-- line's excess_qty, floored at 0), so earlier over-billing is not re-flagged on later invoices.
+-- Duplicate (-DUP) invoices are excluded from the cumulative totals and classified as DUPLICATE.
 TRUNCATE TABLE dw.fact_supplier_invoice_line;
 ;WITH tol AS (
     SELECT qty_tolerance_units, price_tolerance_pct
     FROM etl.match_tolerance
     WHERE tolerance_id = 1
 ),
-gr_tot AS (
-    SELECT po_line_id, SUM(accepted_quantity) AS accepted_qty_total
-    FROM DF_ERP.[proc].goods_receipt_line
-    GROUP BY po_line_id
+sil_base AS (
+    SELECT
+        sil.supplier_invoice_line_id,
+        sil.supplier_invoice_id,
+        sil.po_line_id,
+        sil.invoiced_quantity,
+        sil.unit_price,
+        sil.line_amount,
+        si.supplier_id,
+        si.supplier_invoice_number,
+        si.invoice_date,
+        CASE WHEN si.supplier_invoice_number LIKE '%-DUP' THEN 1 ELSE 0 END AS is_dup
+    FROM DF_ERP.fin.supplier_invoice_line sil
+    INNER JOIN DF_ERP.fin.supplier_invoice si ON si.supplier_invoice_id = sil.supplier_invoice_id
+),
+sil_cum AS (
+    SELECT
+        b.*,
+        SUM(CASE WHEN b.is_dup = 0 THEN b.invoiced_quantity ELSE 0 END) OVER (
+            PARTITION BY b.po_line_id
+            ORDER BY b.invoice_date, b.supplier_invoice_line_id
+            ROWS UNBOUNDED PRECEDING
+        ) AS cum_invoiced_qty,
+        a.accepted_qty_asof
+    FROM sil_base b
+    CROSS APPLY (
+        SELECT COALESCE(SUM(grl.accepted_quantity), 0) AS accepted_qty_asof
+        FROM DF_ERP.[proc].goods_receipt_line grl
+        INNER JOIN DF_ERP.[proc].goods_receipt gr ON gr.receipt_id = grl.receipt_id
+        WHERE grl.po_line_id = b.po_line_id
+          AND gr.receipt_date <= b.invoice_date
+    ) a
+),
+sil_excess AS (
+    SELECT
+        c.*,
+        CASE WHEN c.is_dup = 1 THEN NULL
+             WHEN c.cum_invoiced_qty > c.accepted_qty_asof THEN c.cum_invoiced_qty - c.accepted_qty_asof
+             ELSE 0
+        END AS excess_qty
+    FROM sil_cum c
+),
+sil_match AS (
+    SELECT
+        e.*,
+        CASE WHEN e.is_dup = 1 THEN 0
+             WHEN e.excess_qty - COALESCE(LAG(e.excess_qty) OVER (
+                      PARTITION BY e.po_line_id, e.is_dup
+                      ORDER BY e.invoice_date, e.supplier_invoice_line_id), 0) > 0
+                 THEN e.excess_qty - COALESCE(LAG(e.excess_qty) OVER (
+                      PARTITION BY e.po_line_id, e.is_dup
+                      ORDER BY e.invoice_date, e.supplier_invoice_line_id), 0)
+             ELSE 0
+        END AS qty_over
+    FROM sil_excess e
 )
 INSERT INTO dw.fact_supplier_invoice_line (
     supplier_invoice_line_id, supplier_invoice_id, supplier_invoice_number, po_line_id,
@@ -151,41 +213,39 @@ INSERT INTO dw.fact_supplier_invoice_line (
     is_duplicate_invoice, match_status
 )
 SELECT
-    sil.supplier_invoice_line_id,
-    si.supplier_invoice_id,
-    si.supplier_invoice_number,
-    sil.po_line_id,
-    YEAR(si.invoice_date) * 10000 + MONTH(si.invoice_date) * 100 + DAY(si.invoice_date),
+    m.supplier_invoice_line_id,
+    m.supplier_invoice_id,
+    m.supplier_invoice_number,
+    m.po_line_id,
+    YEAR(m.invoice_date) * 10000 + MONTH(m.invoice_date) * 100 + DAY(m.invoice_date),
     COALESCE(ds.supplier_key, -1),
     COALESCE(di.item_key, -1),
     COALESCE(dl.location_key, -1),
-    sil.invoiced_quantity,
-    sil.unit_price,
-    sil.line_amount,
+    m.invoiced_quantity,
+    m.unit_price,
+    m.line_amount,
     pol.unit_price,
-    COALESCE(g.accepted_qty_total, 0),
-    CAST(ROUND((sil.unit_price - pol.unit_price) * sil.invoiced_quantity, 2) AS DECIMAL(18, 2)),
-    CAST(ROUND((sil.invoiced_quantity - COALESCE(g.accepted_qty_total, 0)) * pol.unit_price, 2) AS DECIMAL(18, 2)),
-    CASE WHEN si.supplier_invoice_number LIKE '%-DUP' THEN 1 ELSE 0 END,
+    m.accepted_qty_asof,
+    CAST(ROUND((m.unit_price - pol.unit_price) * m.invoiced_quantity, 2) AS DECIMAL(18, 2)),
+    CAST(ROUND(m.qty_over * pol.unit_price, 2) AS DECIMAL(18, 2)),
+    m.is_dup,
     CASE
-        WHEN si.supplier_invoice_number LIKE '%-DUP' THEN 'DUPLICATE'
-        WHEN ABS(sil.unit_price - pol.unit_price) > pol.unit_price * t.price_tolerance_pct
-         AND ABS(sil.invoiced_quantity - COALESCE(g.accepted_qty_total, 0)) > t.qty_tolerance_units
+        WHEN m.is_dup = 1 THEN 'DUPLICATE'
+        WHEN ABS(m.unit_price - pol.unit_price) > pol.unit_price * t.price_tolerance_pct
+         AND m.qty_over > t.qty_tolerance_units
             THEN 'BOTH_VARIANCE'
-        WHEN ABS(sil.unit_price - pol.unit_price) > pol.unit_price * t.price_tolerance_pct
+        WHEN ABS(m.unit_price - pol.unit_price) > pol.unit_price * t.price_tolerance_pct
             THEN 'PRICE_VARIANCE'
-        WHEN ABS(sil.invoiced_quantity - COALESCE(g.accepted_qty_total, 0)) > t.qty_tolerance_units
+        WHEN m.qty_over > t.qty_tolerance_units
             THEN 'QTY_VARIANCE'
         ELSE 'MATCHED'
     END
-FROM DF_ERP.fin.supplier_invoice_line sil
-INNER JOIN DF_ERP.fin.supplier_invoice si ON si.supplier_invoice_id = sil.supplier_invoice_id
-INNER JOIN DF_ERP.[proc].purchase_order_line pol ON pol.po_line_id = sil.po_line_id
+FROM sil_match m
+INNER JOIN DF_ERP.[proc].purchase_order_line pol ON pol.po_line_id = m.po_line_id
 INNER JOIN DF_ERP.[proc].purchase_order po ON po.po_id = pol.po_id
-LEFT JOIN gr_tot g ON g.po_line_id = sil.po_line_id
 CROSS JOIN tol t
-LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = si.supplier_id AND ds.is_current = 1
-LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND di.is_current = 1
+LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = m.supplier_id AND m.invoice_date BETWEEN ds.effective_from AND ds.effective_to
+LEFT JOIN dw.dim_item di ON di.item_id = pol.item_id AND m.invoice_date BETWEEN di.effective_from AND di.effective_to
 LEFT JOIN dw.dim_location dl ON dl.location_id = po.location_id;
 GO
 
@@ -205,7 +265,7 @@ SELECT
     CASE WHEN sp.payment_date > si.due_date THEN 1 ELSE 0 END
 FROM DF_ERP.fin.supplier_payment sp
 INNER JOIN DF_ERP.fin.supplier_invoice si ON si.supplier_invoice_id = sp.supplier_invoice_id
-LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = si.supplier_id AND ds.is_current = 1;
+LEFT JOIN dw.dim_supplier ds ON ds.supplier_id = si.supplier_id AND sp.payment_date BETWEEN ds.effective_from AND ds.effective_to;
 GO
 
 TRUNCATE TABLE dw.fact_budget;
