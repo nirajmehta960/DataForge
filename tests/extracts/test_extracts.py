@@ -24,7 +24,8 @@ def issue_log(run_dir):
 
 
 def test_every_logged_record_exists_in_its_file(run_dir, issue_log):
-    for row in issue_log.groupby("issue_code").head(5).itertuples():
+    cells = issue_log[issue_log["record_id"].ne("*")]
+    for row in cells.groupby("issue_code").head(5).itertuples():
         files = (run_dir / "raw" / "extracts").rglob(f"{row.file_stem}*.csv")
         text = "".join(f.read_text(encoding="latin-1") for f in files)
         assert str(row.record_id) in text, row.issue_code
@@ -104,6 +105,67 @@ def test_accounting_extracts_format_currency_and_dates(run_dir):
     df = pd.read_csv(path, dtype=str)
     assert df["amount"].str.startswith("$").all()
     assert df["invoice_date"].str.match(r"^\d{2}-[A-Z][a-z]{2}-\d{4}$").all()
+
+
+def test_formatted_amounts_are_logged_once_per_column(issue_log):
+    dq07 = issue_log[issue_log["issue_code"].eq("DQ07")]
+    assert dq07["record_id"].eq("*").all()
+    assert set(zip(dq07["file_stem"], dq07["column"], strict=True)) == {
+        ("supplier_invoice_line", "unit_price"),
+        ("supplier_invoice_line", "line_amount"),
+        ("supplier_payment", "amount"),
+        ("customer_invoice", "amount"),
+        ("customer_receipt", "amount"),
+        ("budget", "budget_amount"),
+        ("operating_expense", "amount"),
+    }
+    assert dq07["dirty_value"].str.match(r"^\$[\d,]+\.\d{2}$").all()
+    assert not dq07["original_value"].str.contains(r"[$,]").any()
+
+
+def _amount_frames():
+    from dfgen.extracts.issues import ACCT_AMOUNTS
+
+    values = ["1234.5", "12.00", "", "1000000.00"]
+    return {
+        key: pd.DataFrame(
+            {"record_id": [f"R{i}" for i in range(len(values))]} | {c: values for c in cols}
+        )
+        for key, cols in ACCT_AMOUNTS.items()
+    }
+
+
+def test_formatted_amounts_below_full_rate_are_logged_per_cell():
+    import numpy as np
+
+    from dfgen.extracts.issues import plant_dq07
+
+    frames, log = _amount_frames(), []
+    plant_dq07(frames, 0.5, np.random.default_rng(1), log)
+    df = frames["accounting/customer_invoice"]
+    formatted = df["amount"].str.startswith("$")
+    logged = {e["record_id"] for e in log if e["file_stem"] == "customer_invoice"}
+    assert 0 < formatted.sum() < 3
+    assert logged == set(df.loc[formatted, "record_id"])
+    assert df.loc[df["record_id"].eq("R2"), "amount"].item() == ""
+
+
+def test_formatted_amounts_at_full_rate_draw_no_random_numbers():
+    import numpy as np
+
+    from dfgen.extracts.issues import plant_dq07
+
+    frames, log, rng = _amount_frames(), [], np.random.default_rng(1)
+    state = rng.bit_generator.state
+    plant_dq07(frames, 1.0, rng, log)
+    assert rng.bit_generator.state == state
+    assert frames["accounting/budget"]["budget_amount"].tolist() == [
+        "$1,234.50",
+        "$12.00",
+        "",
+        "$1,000,000.00",
+    ]
+    assert len(log) == 7
 
 
 def test_snapshot_and_batch_month_columns_present(run_dir):

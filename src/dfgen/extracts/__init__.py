@@ -22,8 +22,7 @@ def write_extracts(
 ) -> pd.DataFrame:
     """Write one CSV per extract table under out_dir/raw/extracts and the DQ log."""
     rng = streams.get("extracts.issues")
-    dq07 = settings.dirty.get("DQ07")
-    frames = build_frames(truth, history, format_acct=bool(dq07 and dq07.enabled))
+    frames = build_frames(truth, history, format_acct=False)  # DQ07 formats the amounts
     states = dict(
         zip(truth["ref.state"]["state_code"], truth["ref.state"]["state_name"], strict=True)
     )
