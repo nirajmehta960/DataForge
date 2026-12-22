@@ -379,7 +379,7 @@ c. Reference data that no operational system owns (states, sites, departments, r
 
 ### 9.3 Write the issue log and the manifest
 
-a. The `data/generated/dq_issue_log.csv` file records every planted issue: issue code, file, row key, column, original value and dirty value.
+a. The `data/generated/dq_issue_log.csv` file records every planted issue: issue code, file, row key, column, original value and dirty value. An issue applied to a whole column (DQ07 at rate 1.0) is logged once per file and column with row key `*` and a sample value, instead of once per cell.
 
 b. The `data/generated/manifest.json` file records the seed, the `dfgen` version, the settings of every event, the row count and the SHA-256 checksum of every file.
 
@@ -401,7 +401,7 @@ b. The data warehouse is then built from `DF_ERP`, as the project plan describes
 | d | DQ04 | State names instead of codes, with varied spelling | Customer state | 4 percent of rows, for example `california`, `Calif.` | Map to the two-letter code through `ref.state` |
 | e | DQ05 | Extra spaces and inconsistent capitals | Names and codes in every extract | 5 percent of rows | Trim and standardize case |
 | f | DQ06 | ZIP codes missing leading zeros | Customer ZIP code in the order management extract | Every ZIP code that starts with 0 | Pad to five digits |
-| g | DQ07 | Amounts stored as formatted text | Accounting extracts | Every amount | Remove the currency sign and separators, then convert to decimal |
+| g | DQ07 | Amounts stored as formatted text | Accounting extracts: supplier invoice line price and amount, supplier payment, customer invoice and receipt, budget, operating expense | Every amount (rate 1.0, logged per column); a lower rate formats only the chosen rows and logs each cell | Remove the currency sign and separators, then convert to decimal |
 | h | DQ08 | Price typos, 10 or 100 times the real value | Order lines, supplier invoice lines | 0.1 percent of rows | Flag values far outside the item's price range; quarantine |
 | i | DQ09 | Negative quantities | Order lines, goods receipt lines | 0.1 percent of rows | Quarantine |
 | j | DQ10 | Foreign keys that point to nothing | Supplier invoice lines to purchase order lines, orders to customers | 0.2 percent of rows | Quarantine, or load against the unknown member in the warehouse |

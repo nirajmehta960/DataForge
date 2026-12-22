@@ -1,3 +1,6 @@
+import pandas as pd
+
+
 def test_stock_never_goes_negative(result):
     tx = result.tables["inv.inventory_transaction"].sort_values("transaction_id")
     running = tx.groupby(["item_id", "location_id"])["quantity"].cumsum()
@@ -22,6 +25,27 @@ def test_backorders_cancel_after_21_days(result, demand):
     canceled = result.order_status[result.order_status.eq("CANCELED")].index
     shipped = set(result.tables["sales.shipment"]["order_id"])
     assert not shipped.intersection(canceled)
+
+
+def test_backorders_cancel_only_once_open_more_than_21_days(small_settings, result, demand):
+    from dfgen.pipeline import sales_tables
+
+    orders = sales_tables(small_settings, demand, result)["sales.sales_order"]
+    backorders = orders[
+        orders["order_status"].eq("CANCELED")
+        & orders["order_id"].map(demand.orders.set_index("order_id")["outcome"]).eq("OPEN")
+    ]
+    assert len(backorders) > 0
+    waited = (backorders["modified_at"] - backorders["order_datetime"]).dt.days
+    limit = small_settings.fulfilment.backorder_cancel_days
+    assert waited.eq(limit + 1).all()
+
+    sh = result.tables["sales.shipment"].set_index("order_id")["ship_datetime"]
+    days_open = (
+        pd.to_datetime(sh).dt.normalize()
+        - orders.set_index("order_id")["order_datetime"].reindex(sh.index).dt.normalize()
+    ).dt.days
+    assert days_open.max() <= limit + 1
 
 
 def test_late_share_is_near_the_normal_rate(result):

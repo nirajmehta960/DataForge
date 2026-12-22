@@ -1,4 +1,4 @@
--- Adds all 50 foreign keys and practical join/date indexes.
+-- Adds all 51 foreign keys and practical join/date indexes.
 USE DF_ERP;
 GO
 
@@ -8,6 +8,8 @@ IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'fk_ref_item_categor
     ALTER TABLE ref.item_category ADD CONSTRAINT fk_ref_item_category_product_department_id FOREIGN KEY (product_department_id) REFERENCES ref.product_department (product_department_id);
 IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'fk_ref_item_category_id')
     ALTER TABLE ref.item ADD CONSTRAINT fk_ref_item_category_id FOREIGN KEY (category_id) REFERENCES ref.item_category (category_id);
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'fk_ref_item_price_history_item_id')
+    ALTER TABLE ref.item_price_history ADD CONSTRAINT fk_ref_item_price_history_item_id FOREIGN KEY (item_id) REFERENCES ref.item (item_id);
 IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'fk_ref_service_area_state_code')
     ALTER TABLE ref.service_area ADD CONSTRAINT fk_ref_service_area_state_code FOREIGN KEY (state_code) REFERENCES ref.state (state_code);
 IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'fk_ref_service_area_location_id')

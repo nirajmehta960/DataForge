@@ -1,124 +1,175 @@
--- Loads all 32 clean CSV files from data\processed\truth\ into DF_ERP in FK-safe order.
+-- Loads all 33 clean CSV files from data\processed\truth\ into DF_ERP in FK-safe order.
 -- Before running in SSMS:
---   1. Make sure scripts 01 through 04 in sql\erp\ have already succeeded.
---   2. Press Ctrl+H in SSMS and replace C:\PATH_TO_REPO with your local clone path
---      (for example C:\Users\you\EnterpriseFlow). Do not add a trailing backslash.
---   3. Press F5 to execute. Safe for a fresh DF_ERP database.
--- Note: data\raw\extracts\ holds the intentionally dirty CSVs (DQ01-DQ17) for Phase 5 ETL practice.
+--   1. Scripts 01 through 04 in sql\erp\ must have succeeded.
+--   2. Generate the data first: `uv run dfgen generate --profile full --out data`
+--      (data\ is not in Git, so every team member generates it locally).
+--   3. Edit the ONE line marked "EDIT THIS" below: the folder you cloned the repo into,
+--      for example C:\Users\you\DataForge. A trailing backslash is fine.
+--   4. Press F5. Takes about 1 to 3 minutes.
+-- Safe to re-run: it first checks that all 33 files can be read (a wrong path changes nothing),
+-- then deletes existing rows (children before parents), reloads every table, and validates all
+-- foreign keys and CHECK constraints so they are marked trusted. A re-run takes longer (about
+-- 5 to 7 minutes) because of the deletes.
+-- BULK INSERT reads the files as the SQL Server service account, not as you. SQL Server must run
+-- on the same machine as the files, and that account needs read access to the repo folder (see
+-- the error message below if it does not).
+-- Note: data\raw\extracts\ holds the intentionally dirty CSVs (DQ01-DQ17) for Phase 4 ETL practice.
 
 USE DF_ERP;
 GO
 
--- 1. Reference tables (ref)
-BULK INSERT ref.state FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.state.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
 
-BULK INSERT ref.location FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.location.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+DECLARE @repo NVARCHAR(400) = N'C:\PATH_TO_REPO';   -- EDIT THIS: your local clone path
 
-BULK INSERT ref.product_department FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.product_department.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+IF @repo LIKE N'%PATH_TO_REPO%'
+    THROW 50001, N'Edit the @repo line near the top of 05_load_truth_data.sql to your local clone path, then run again.', 1;
+IF RIGHT(@repo, 1) = N'\' SET @repo = LEFT(@repo, LEN(@repo) - 1);
 
-BULK INSERT ref.item_category FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.item_category.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+-- FK-safe load order: every parent before its children.
+DECLARE @tables TABLE (seq INT NOT NULL PRIMARY KEY, table_name SYSNAME NOT NULL);
+INSERT INTO @tables (seq, table_name) VALUES
+    ( 1, N'ref.state'),
+    ( 2, N'ref.location'),
+    ( 3, N'ref.product_department'),
+    ( 4, N'ref.item_category'),
+    ( 5, N'ref.item'),
+    ( 6, N'ref.item_price_history'),
+    ( 7, N'ref.department'),
+    ( 8, N'ref.reason_code'),
+    ( 9, N'ref.service_area'),
+    (10, N'ref.freight_rate'),
+    (11, N'proc.supplier'),
+    (12, N'proc.supplier_item'),
+    (13, N'proc.purchase_order'),
+    (14, N'proc.purchase_order_line'),
+    (15, N'proc.goods_receipt'),
+    (16, N'proc.goods_receipt_line'),
+    (17, N'mfg.bom'),
+    (18, N'mfg.production_order'),
+    (19, N'mfg.production_issue'),
+    (20, N'inv.item_location_policy'),
+    (21, N'inv.stock_transfer'),
+    (22, N'sales.customer'),
+    (23, N'sales.sales_order'),
+    (24, N'sales.sales_order_line'),
+    (25, N'sales.shipment'),
+    (26, N'inv.inventory_transaction'),   -- after all five referenced parent tables
+    (27, N'fin.supplier_invoice'),
+    (28, N'fin.supplier_invoice_line'),
+    (29, N'fin.supplier_payment'),
+    (30, N'fin.customer_invoice'),
+    (31, N'fin.customer_receipt'),
+    (32, N'fin.budget'),
+    (33, N'fin.operating_expense');
 
-BULK INSERT ref.item FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.item.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+DECLARE @seq INT, @name SYSNAME, @target NVARCHAR(300), @file NVARCHAR(600), @sql NVARCHAR(MAX);
+DECLARE @msg NVARCHAR(2048);
 
-BULK INSERT ref.department FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.department.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+-- 0. Check that every file can be read BEFORE anything is deleted, so a wrong path or a missing
+--    file never leaves you with an empty database. Reads only the header line of each file.
+CREATE TABLE #probe (line NVARCHAR(MAX));
+DECLARE probe_cur CURSOR LOCAL FAST_FORWARD FOR SELECT table_name FROM @tables ORDER BY seq;
+OPEN probe_cur;
+FETCH NEXT FROM probe_cur INTO @name;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @file = @repo + N'\data\processed\truth\' + @name + N'.csv';
+    SET @sql = N'BULK INSERT #probe FROM ''' + REPLACE(@file, N'''', N'''''') + N''''
+             + N' WITH (LASTROW = 1, ROWTERMINATOR = ''0x0a'', FIELDTERMINATOR = ''0x01'', CODEPAGE = ''65001'');';
+    BEGIN TRY
+        EXEC sys.sp_executesql @sql;
+    END TRY
+    BEGIN CATCH
+        SET @msg = CONCAT(
+            N'Cannot read ', @file, N': ', ERROR_MESSAGE(),
+            N' -- Nothing was changed. Check the @repo path, run `uv run dfgen generate --profile full --out data`,'
+          + N' and make sure the SQL Server service account (for example NT Service\MSSQLSERVER) can read the'
+          + N' repo folder: right-click the folder > Properties > Security > Edit > Add, then grant Read.');
+        CLOSE probe_cur;
+        DEALLOCATE probe_cur;
+        THROW 50003, @msg, 1;
+    END CATCH;
+    FETCH NEXT FROM probe_cur INTO @name;
+END;
+CLOSE probe_cur;
+DEALLOCATE probe_cur;
+DROP TABLE #probe;
 
-BULK INSERT ref.reason_code FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.reason_code.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+-- 1. Clear any earlier load, children first, so the script can be run again.
+DECLARE clear_cur CURSOR LOCAL FAST_FORWARD FOR SELECT table_name FROM @tables ORDER BY seq DESC;
+OPEN clear_cur;
+FETCH NEXT FROM clear_cur INTO @name;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @target = QUOTENAME(PARSENAME(@name, 2)) + N'.' + QUOTENAME(PARSENAME(@name, 1));
+    SET @sql = N'IF EXISTS (SELECT 1 FROM ' + @target + N') DELETE FROM ' + @target + N';';
+    EXEC sys.sp_executesql @sql;
+    FETCH NEXT FROM clear_cur INTO @name;
+END;
+CLOSE clear_cur;
+DEALLOCATE clear_cur;
 
-BULK INSERT ref.service_area FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.service_area.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+-- 2. Load every file.
+DECLARE load_cur CURSOR LOCAL FAST_FORWARD FOR SELECT seq, table_name FROM @tables ORDER BY seq;
+OPEN load_cur;
+FETCH NEXT FROM load_cur INTO @seq, @name;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @target = QUOTENAME(PARSENAME(@name, 2)) + N'.' + QUOTENAME(PARSENAME(@name, 1));
+    SET @file = @repo + N'\data\processed\truth\' + @name + N'.csv';
+    SET @sql = N'BULK INSERT ' + @target + N' FROM ''' + REPLACE(@file, N'''', N'''''') + N''''
+             + N' WITH (FORMAT = ''CSV'', FIRSTROW = 2, FIELDTERMINATOR = '','', ROWTERMINATOR = ''0x0a'','
+             + N' CODEPAGE = ''65001'', KEEPNULLS, TABLOCK);';
+    BEGIN TRY
+        EXEC sys.sp_executesql @sql;
+        PRINT CONCAT(RIGHT(CONCAT(N'0', @seq), 2), N'. ', @name, N': ', @@ROWCOUNT, N' rows');
+    END TRY
+    BEGIN CATCH
+        SET @msg = CONCAT(
+            N'Loading ', @name, N' from ', @file, N' failed: ', ERROR_MESSAGE(),
+            CASE WHEN ERROR_NUMBER() IN (4860, 4861)
+                 THEN N' -- Check that the file exists (run dfgen generate) and that the SQL Server service'
+                    + N' account (for example NT Service\MSSQLSERVER) can read the repo folder:'
+                    + N' right-click the folder > Properties > Security > Edit > Add, then grant Read.'
+                 ELSE N'' END);
+        CLOSE load_cur;
+        DEALLOCATE load_cur;
+        THROW 50002, @msg, 1;
+    END CATCH;
+    FETCH NEXT FROM load_cur INTO @seq, @name;
+END;
+CLOSE load_cur;
+DEALLOCATE load_cur;
 
-BULK INSERT ref.freight_rate FROM 'C:\PATH_TO_REPO\data\processed\truth\ref.freight_rate.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+-- 3. BULK INSERT skips constraint checks and leaves the constraints marked untrusted; validate every
+--    foreign key and CHECK constraint now so the data is proven clean and the optimizer can trust them.
+DECLARE check_cur CURSOR LOCAL FAST_FORWARD FOR SELECT table_name FROM @tables ORDER BY seq;
+OPEN check_cur;
+FETCH NEXT FROM check_cur INTO @name;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @target = QUOTENAME(PARSENAME(@name, 2)) + N'.' + QUOTENAME(PARSENAME(@name, 1));
+    SET @sql = N'ALTER TABLE ' + @target + N' WITH CHECK CHECK CONSTRAINT ALL;';
+    EXEC sys.sp_executesql @sql;
+    FETCH NEXT FROM check_cur INTO @name;
+END;
+CLOSE check_cur;
+DEALLOCATE check_cur;
 
--- 2. Procurement tables ([proc])
-BULK INSERT [proc].supplier FROM 'C:\PATH_TO_REPO\data\processed\truth\proc.supplier.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT [proc].supplier_item FROM 'C:\PATH_TO_REPO\data\processed\truth\proc.supplier_item.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT [proc].purchase_order FROM 'C:\PATH_TO_REPO\data\processed\truth\proc.purchase_order.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT [proc].purchase_order_line FROM 'C:\PATH_TO_REPO\data\processed\truth\proc.purchase_order_line.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT [proc].goods_receipt FROM 'C:\PATH_TO_REPO\data\processed\truth\proc.goods_receipt.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT [proc].goods_receipt_line FROM 'C:\PATH_TO_REPO\data\processed\truth\proc.goods_receipt_line.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
--- 3. Manufacturing tables (mfg)
-BULK INSERT mfg.bom FROM 'C:\PATH_TO_REPO\data\processed\truth\mfg.bom.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT mfg.production_order FROM 'C:\PATH_TO_REPO\data\processed\truth\mfg.production_order.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT mfg.production_issue FROM 'C:\PATH_TO_REPO\data\processed\truth\mfg.production_issue.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
--- 4. Inventory setup and transfers (inv)
-BULK INSERT inv.item_location_policy FROM 'C:\PATH_TO_REPO\data\processed\truth\inv.item_location_policy.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT inv.stock_transfer FROM 'C:\PATH_TO_REPO\data\processed\truth\inv.stock_transfer.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
--- 5. Sales and logistics tables (sales)
-BULK INSERT sales.customer FROM 'C:\PATH_TO_REPO\data\processed\truth\sales.customer.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT sales.sales_order FROM 'C:\PATH_TO_REPO\data\processed\truth\sales.sales_order.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT sales.sales_order_line FROM 'C:\PATH_TO_REPO\data\processed\truth\sales.sales_order_line.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT sales.shipment FROM 'C:\PATH_TO_REPO\data\processed\truth\sales.shipment.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
--- 6. Inventory movements (after all five referenced parent tables are loaded)
-BULK INSERT inv.inventory_transaction FROM 'C:\PATH_TO_REPO\data\processed\truth\inv.inventory_transaction.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
--- 7. Finance tables (fin)
-BULK INSERT fin.supplier_invoice FROM 'C:\PATH_TO_REPO\data\processed\truth\fin.supplier_invoice.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT fin.supplier_invoice_line FROM 'C:\PATH_TO_REPO\data\processed\truth\fin.supplier_invoice_line.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT fin.supplier_payment FROM 'C:\PATH_TO_REPO\data\processed\truth\fin.supplier_payment.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT fin.customer_invoice FROM 'C:\PATH_TO_REPO\data\processed\truth\fin.customer_invoice.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT fin.customer_receipt FROM 'C:\PATH_TO_REPO\data\processed\truth\fin.customer_receipt.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT fin.budget FROM 'C:\PATH_TO_REPO\data\processed\truth\fin.budget.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
-
-BULK INSERT fin.operating_expense FROM 'C:\PATH_TO_REPO\data\processed\truth\fin.operating_expense.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', KEEPNULLS, TABLOCK);
+SELECT
+    (SELECT COUNT(*) FROM sys.foreign_keys WHERE is_not_trusted = 1)
+  + (SELECT COUNT(*) FROM sys.check_constraints WHERE is_not_trusted = 1) AS untrusted_constraints_expect_0;
 GO
 
--- 8. Row-count verification query (compare against docs/phases_0_to_4_plan.md section 5)
+-- 4. Row-count verification query (compare against docs/data-model/oltp_data_dictionary.md section 1.1)
 SELECT 'ref.state' AS table_name, COUNT(*) AS row_count FROM ref.state
 UNION ALL SELECT 'ref.location', COUNT(*) FROM ref.location
 UNION ALL SELECT 'ref.product_department', COUNT(*) FROM ref.product_department
 UNION ALL SELECT 'ref.item_category', COUNT(*) FROM ref.item_category
 UNION ALL SELECT 'ref.item', COUNT(*) FROM ref.item
+UNION ALL SELECT 'ref.item_price_history', COUNT(*) FROM ref.item_price_history
 UNION ALL SELECT 'ref.department', COUNT(*) FROM ref.department
 UNION ALL SELECT 'ref.reason_code', COUNT(*) FROM ref.reason_code
 UNION ALL SELECT 'ref.service_area', COUNT(*) FROM ref.service_area

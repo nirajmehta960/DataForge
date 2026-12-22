@@ -229,6 +229,7 @@ pur_act AS (
         SUM(sil.line_amount) AS actual_amount
     FROM dw.fact_supplier_invoice_line sil
     INNER JOIN dw.dim_date d ON d.date_key = sil.invoice_date_key
+    WHERE sil.is_duplicate_invoice = 0
     GROUP BY d.year_month
 ),
 pur_com AS (

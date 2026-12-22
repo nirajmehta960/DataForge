@@ -1,4 +1,4 @@
--- Creates all 32 DF_ERP tables matching docs/data-model/erp_data_model.md v0.2.
+-- Creates all 33 DF_ERP tables matching docs/data-model/erp_data_model.md v0.2.
 USE DF_ERP;
 GO
 
@@ -84,6 +84,26 @@ BEGIN
         modified_at                  DATETIME2(0)     NOT NULL,
         CONSTRAINT pk_ref_item PRIMARY KEY (item_id),
         CONSTRAINT uq_ref_item_item_code UNIQUE (item_code)
+    );
+END;
+GO
+
+-- Dated list-price history of sellable items: one row per price version, contiguous per item;
+-- the open version ends 9999-12-31. Source of the SCD2 versions of DF_DW dw.dim_item.
+IF OBJECT_ID(N'ref.item_price_history', N'U') IS NULL
+BEGIN
+    CREATE TABLE ref.item_price_history (
+        item_price_history_id        INT              NOT NULL,
+        item_id                      INT              NOT NULL,
+        effective_from               DATE             NOT NULL,
+        effective_to                 DATE             NOT NULL,
+        list_price                   DECIMAL(18, 2)   NOT NULL,
+        source_system                VARCHAR(40)      NOT NULL,
+        source_record_id             NVARCHAR(200)    NOT NULL,
+        created_at                   DATETIME2(0)     NOT NULL,
+        modified_at                  DATETIME2(0)     NOT NULL,
+        CONSTRAINT pk_ref_item_price_history PRIMARY KEY (item_price_history_id),
+        CONSTRAINT uq_ref_item_price_history_item_from UNIQUE (item_id, effective_from)
     );
 END;
 GO

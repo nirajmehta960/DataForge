@@ -62,7 +62,9 @@ SELECT
     unit_of_measure,
     is_active
 FROM dw.dim_item
-WHERE (item_type = 'RAW_MATERIAL' AND is_current = 1)
+-- All versions (not only is_current): production issues reference the version in force at the
+-- issue date. Raw materials carry no list price, so today each has a single version.
+WHERE item_type = 'RAW_MATERIAL'
    OR item_key = -1;
 GO
 
