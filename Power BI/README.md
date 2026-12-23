@@ -218,7 +218,7 @@ Create 6 empty measure tables using `Enter Data` (delete the placeholder column 
 | # | Measure Table | Display Folders |
 |---|---|---|
 | a | `_Measures_Executive` | `01 Scorecard`, `02 Indexed Trends`, `03 Risk & Health` |
-| b | `_Measures_Finance` | `01 Revenue & Margin`, `02 Costs & Net Profit`, `03 Budget & Variance`, `04 AR AP & Ageing`, `05 Cash Flow & Cycle`, `06 Time Intelligence` |
+| b | `Measures_Finance` (as built; see [02_finance_dashboard_plan.md](02_finance_dashboard_plan.md) §8) | `01 Revenue & Margin`, `02 Costs & Net Profit`, `03 Budget & Variance`, `04 AR AP Ageing`, `05 Cash Flow & Cycle` |
 | c | `_Measures_Procurement` | `01 Spend`, `02 PO Pipeline`, `03 Delivery & Quality`, `04 Price & PPV`, `05 Three-Way Match`, `06 Supplier Score` |
 | d | `_Measures_Inventory` | `01 Stock Balance`, `02 Turnover`, `03 Stockouts & ROP`, `04 Slow-Moving`, `05 Transfers`, `06 Movements` |
 | e | `_Measures_SupplyChain` | `01 Fulfillment`, `02 Delivery & OTIF`, `03 Freight`, `04 Demand & Mix` |
