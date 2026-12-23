@@ -20,7 +20,7 @@ Part of the [Power BI Master Plan](README.md). This document records the report 
 | Source | Import mode from `DF_DW` `rpt.vw_*` views (local SQL Server) |
 | Report Filter | `dim_date[is_operating_period] = "2010-2019 Operating"` on all pages (team decision D2; §2.4) |
 | Supplier Spend Rule | Supplier spend **excludes duplicate (`-DUP`) invoices** (team decision D1). `[Total Procurement Spend]` applies the rule. |
-| Theme | [DataForge_theme.json](DataForge_theme.json) |
+| Theme | [financial_theme.json](financial_theme.json) |
 
 ---
 
@@ -669,7 +669,7 @@ GROUP BY bt.budget_type;
 
 | Element | Setting |
 |---|---|
-| Theme file | [DataForge_theme.json](DataForge_theme.json): **View → Themes → Browse for themes** |
+| Theme file | [financial_theme.json](financial_theme.json): **View → Themes → Browse for themes** |
 | Colors | Navy `#1B365D` (main), gold `#F2A93B` (accent), teal `#008080` (third series), grey `#6C7A89` (reference lines). Green `#2E7D32` and red `#B91C1C` only for good and bad values. |
 | Fonts | Segoe UI Semibold for titles, Segoe UI for labels, DIN for KPI numbers. Header text box: Segoe UI Bold, 32, centered. |
 | Visual containers | White background, light border `#E2E8F0`, radius 10, soft shadow, page background `#EEF1F5` |
