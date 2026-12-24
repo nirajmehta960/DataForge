@@ -28,7 +28,7 @@ The historical `PHASE_*.md` files in the repository root use an older 9-phase nu
 | d | 3 Dimensional model | [PHASE_3_DIMENSIONAL_MODEL.md](PHASE_3_DIMENSIONAL_MODEL.md) | 2 |
 | e | 4 Synthetic data generator | [PHASE_4_SYNTHETIC_DATA_GENERATOR.md](PHASE_4_SYNTHETIC_DATA_GENERATOR.md) | 2 |
 | f | 5 Data warehouse & ETL | [PHASE_5_DATA_WAREHOUSE_AND_ETL.md](PHASE_5_DATA_WAREHOUSE_AND_ETL.md) | 3 |
-| g | 6 Power BI | [PHASE_6_POWER_BI.md](PHASE_6_POWER_BI.md) | 3 |
+| g | 6 Power Apps (Power BI, Power Automate & Power Apps) | [PHASE_6_POWER_APPS.md](PHASE_6_POWER_APPS.md) | 3 |
 | h | 7 Cloud migration | [PHASE_7_CLOUD_MIGRATION.md](PHASE_7_CLOUD_MIGRATION.md) | 4 |
 | i | 8 AI/ML | [PHASE_8_AI_ML.md](PHASE_8_AI_ML.md) | 5 |
 

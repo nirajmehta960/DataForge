@@ -227,7 +227,7 @@ Each phase has its own file in this folder. The phase file holds the scope, the 
 | 2 Dimensional model | Bus matrix, star schemas, SCD policy, source-to-target mapping; `DF_DW` DDL | Procurement lead | D5 | [PHASE_3_DIMENSIONAL_MODEL.md](PHASE_3_DIMENSIONAL_MODEL.md) |
 | 2 Synthetic data generator | `dfgen` generates the truth dataset and the dirty source extracts for 2010 to 2019 across slices A, C, and B | Supply chain lead | D2–D12 | [PHASE_4_SYNTHETIC_DATA_GENERATOR.md](PHASE_4_SYNTHETIC_DATA_GENERATOR.md) |
 | 3 Warehouse + SSIS ETL | Warehouse procedures, SSIS pipelines and the DQ suite; full and incremental runs pass | Finance lead | D7–D13 | [PHASE_5_DATA_WAREHOUSE_AND_ETL.md](PHASE_5_DATA_WAREHOUSE_AND_ETL.md) |
-| 3 Power BI | Shared semantic model and the five dashboards, every KPI tied out | Finance lead | D9–D15 | [PHASE_6_POWER_BI.md](PHASE_6_POWER_BI.md) |
+| 3 Power Apps (Power BI, Power Automate & Power Apps) | Shared semantic model, dashboards (KPIs tied out), alert flows and embedded write-back apps | Finance lead | D9–D15 + extension | [PHASE_6_POWER_APPS.md](PHASE_6_POWER_APPS.md) |
 | 4 Cloud migration | The same system on ADF + Snowflake, with matching numbers | Supply chain lead | after Phase 3 | [PHASE_7_CLOUD_MIGRATION.md](PHASE_7_CLOUD_MIGRATION.md) |
 | 5 AI/ML | Forecasting, risk and anomaly models built on warehouse features | to be assigned | after Phase 3 | [PHASE_8_AI_ML.md](PHASE_8_AI_ML.md) |
 
@@ -242,7 +242,7 @@ DataForge/
 ├─ PHASE_3_DIMENSIONAL_MODEL.md
 ├─ PHASE_4_SYNTHETIC_DATA_GENERATOR.md
 ├─ PHASE_5_DATA_WAREHOUSE_AND_ETL.md
-├─ PHASE_6_POWER_BI.md
+├─ PHASE_6_POWER_APPS.md
 ├─ PHASE_7_CLOUD_MIGRATION.md
 ├─ PHASE_8_AI_ML.md
 ├─ docs/requirements/business_requirements.md

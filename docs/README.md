@@ -25,7 +25,7 @@ The `PHASE_*.md` files keep their original 9-phase numbering (0 to 8) as histori
 | d | 2: Dimensional model (`DF_DW`) | [PHASE_3_DIMENSIONAL_MODEL.md](../PHASE_3_DIMENSIONAL_MODEL.md) | Star-schema design drafted |
 | e | 2: Synthetic data generator (`dfgen`) | [PHASE_4_SYNTHETIC_DATA_GENERATOR.md](../PHASE_4_SYNTHETIC_DATA_GENERATOR.md) | Slices A, C, and B built and verified |
 | f | 3: Data warehouse and ETL | [PHASE_5_DATA_WAREHOUSE_AND_ETL.md](../PHASE_5_DATA_WAREHOUSE_AND_ETL.md) | Next |
-| g | 3: Power BI Desktop | [PHASE_6_POWER_BI.md](../PHASE_6_POWER_BI.md) | Planned |
+| g | 3: Power Apps (Power BI, Power Automate & Power Apps) | [PHASE_6_POWER_APPS.md](../PHASE_6_POWER_APPS.md) | In progress |
 | h | 4: Cloud migration (ADF + Snowflake) | [PHASE_7_CLOUD_MIGRATION.md](../PHASE_7_CLOUD_MIGRATION.md) | Deferred |
 | i | 5: AI/ML and feature engineering | [PHASE_8_AI_ML.md](../PHASE_8_AI_ML.md) | Deferred |
 
