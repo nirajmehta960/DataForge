@@ -291,7 +291,7 @@ c. Run **View -> Performance Analyzer** on every visible page and inspect model 
 
 d. Test RLS roles (`Executive_All`, `Region_Manager`, `Location_Manager`) with **Modeling -> View as**.
 
-e. Record screenshots, short walkthrough demo, and update `PHASE_6_POWER_BI.md` verification table.
+e. Record screenshots, short walkthrough demo, and update `PHASE_6_POWER_APPS.md` verification table.
 
 ### 8.5 Verification (Phase 3 Power BI Gate)
 

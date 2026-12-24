@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Related documents |
 |---|---|---|---|
-| 0.1 | Proposed | 2026-12-21 | a. [README.md](README.md), the Power BI master plan<br>b. [05_supply_chain_dashboard_plan.md](05_supply_chain_dashboard_plan.md)<br>c. [03_procurement_dashboard_plan.md](03_procurement_dashboard_plan.md)<br>d. [kpi_dictionary.csv](../docs/requirements/kpi_dictionary.csv)<br>e. [PHASE_6_POWER_BI.md](../PHASE_6_POWER_BI.md) (old numbering; now Phase 3) |
+| 0.1 | Proposed | 2026-12-21 | a. [README.md](README.md), the Power BI master plan<br>b. [05_supply_chain_dashboard_plan.md](05_supply_chain_dashboard_plan.md)<br>c. [03_procurement_dashboard_plan.md](03_procurement_dashboard_plan.md)<br>d. [kpi_dictionary.csv](../docs/requirements/kpi_dictionary.csv)<br>e. [PHASE_6_POWER_APPS.md](../PHASE_6_POWER_APPS.md) (old numbering; now Phase 3) |
 
 **Purpose:**
 
@@ -199,7 +199,7 @@ e. Open one pull request per dashboard into `main` (from the fork to `upstream`,
 
 | # | Point | Proposal | Decided by |
 |---|---|---|---|
-| a | Who builds the shared model skeleton (master plan task 4.2) | The supply chain lead builds the skeleton with the supply chain tables in section 4.1; the finance lead adds the finance tables and owns the model from then on, as `PHASE_6_POWER_BI.md` (old numbering; now Phase 3) states | Finance lead and supply chain lead |
+| a | Who builds the shared model skeleton (master plan task 4.2) | The supply chain lead builds the skeleton with the supply chain tables in section 4.1; the finance lead adds the finance tables and owns the model from then on, as `PHASE_6_POWER_APPS.md` (old numbering; now Phase 3) states | Finance lead and supply chain lead |
 | b | Build order | The master plan builds Procurement in Sprint 2 and Supply Chain in Sprint 3; this plan reverses the two. Confirm that the reversal does not block the finance lead | All leads |
 | c | Manufacturing dashboard ([06_manufacturing_dashboard_plan.md](06_manufacturing_dashboard_plan.md)) | Also owned by the supply chain lead; out of this plan's scope, to be scheduled after Procurement | Supply chain lead |
-| d | Calculation group `CG Time Intelligence` and RLS roles | Built once in the shared model by the finance lead, who owns master plan task 4.2. `PHASE_6_POWER_BI.md` names the procurement lead for RLS; the master plan takes precedence. The supply chain and procurement measures use them but do not create them | All leads |
+| d | Calculation group `CG Time Intelligence` and RLS roles | Built once in the shared model by the finance lead, who owns master plan task 4.2. `PHASE_6_POWER_APPS.md` names the procurement lead for RLS; the master plan takes precedence. The supply chain and procurement measures use them but do not create them | All leads |
